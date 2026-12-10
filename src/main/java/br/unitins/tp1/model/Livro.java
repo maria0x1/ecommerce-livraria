@@ -14,6 +14,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -30,8 +33,16 @@ public abstract class Livro extends DefaultEntity {
     @Column(length = 32, unique = true)
     private String isbn;
 
+    @Column(nullable = false, precision = 12, scale = 2)
     @PositiveOrZero
-    private Double preco;
+    private BigDecimal preco;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_catalogo", nullable = false, length = 16)
+    private StatusCatalogo statusCatalogo = StatusCatalogo.RASCUNHO;
+
+    @OneToMany(mappedBy = "livro", cascade = jakarta.persistence.CascadeType.PERSIST)
+    private List<HistoricoPrecoLivro> historicoPrecos = new ArrayList<>();
 
     private LocalDate dataPublicacao;
 
@@ -66,12 +77,46 @@ public abstract class Livro extends DefaultEntity {
         this.isbn = isbn;
     }
 
-    public Double getPreco() {
+    public BigDecimal getPreco() {
         return preco;
     }
 
-    public void setPreco(Double preco) {
-        this.preco = preco;
+    public void alterarPrecoComHistorico(HistoricoPrecoLivro historico) {
+        if (historico == null || historico.getLivro() != this || historico.getPrecoNovo() == null
+                || historico.getPrecoNovo().signum() < 0) {
+            throw new IllegalArgumentException("O histórico de preço informado é inválido.");
+        }
+        BigDecimal precoAnteriorHistorico = historico.getPrecoAnterior();
+        if (preco == null ? precoAnteriorHistorico != null
+                : precoAnteriorHistorico == null || preco.compareTo(precoAnteriorHistorico) != 0) {
+            throw new IllegalArgumentException("O histórico não corresponde ao preço atual do livro.");
+        }
+        this.preco = historico.getPrecoNovo().setScale(2, RoundingMode.HALF_UP);
+        historicoPrecos.add(historico);
+    }
+
+    public StatusCatalogo getStatusCatalogo() {
+        return statusCatalogo;
+    }
+
+    public void setStatusCatalogo(StatusCatalogo statusCatalogo) {
+        this.statusCatalogo = statusCatalogo;
+    }
+
+    public void publicar() {
+        statusCatalogo = StatusCatalogo.PUBLICADO;
+    }
+
+    public void inativar() {
+        statusCatalogo = StatusCatalogo.INATIVO;
+    }
+
+    public boolean podeSerAdicionadoACompra() {
+        return statusCatalogo == StatusCatalogo.PUBLICADO;
+    }
+
+    public List<HistoricoPrecoLivro> getHistoricoPrecos() {
+        return historicoPrecos;
     }
 
     public LocalDate getDataPublicacao() {
@@ -97,19 +142,18 @@ public abstract class Livro extends DefaultEntity {
         this.categorias = categorias;
     }
 
-    public void aplicarDesconto(Double percentual) {
-        if (percentual == null || !Double.isFinite(percentual) || percentual < 0 || percentual > 100) {
+    public BigDecimal aplicarDesconto(BigDecimal percentual) {
+        if (percentual == null || percentual.compareTo(BigDecimal.ZERO) < 0
+                || percentual.compareTo(BigDecimal.valueOf(100)) > 0) {
             throw new IllegalArgumentException("O percentual de desconto deve estar entre 0 e 100.");
         }
-        if (preco == null || !Double.isFinite(preco) || preco < 0) {
+        if (preco == null || preco.signum() < 0) {
             throw new IllegalStateException("O livro deve ter um preço válido para aplicar desconto.");
         }
 
-        BigDecimal fator = BigDecimal.ONE.subtract(
-                BigDecimal.valueOf(percentual).movePointLeft(2));
-        preco = BigDecimal.valueOf(preco)
-                .multiply(fator)
+        BigDecimal fator = BigDecimal.ONE.subtract(percentual.movePointLeft(2));
+        return preco.multiply(fator)
                 .setScale(2, RoundingMode.HALF_UP)
-                .doubleValue();
+                .max(BigDecimal.ZERO);
     }
 }

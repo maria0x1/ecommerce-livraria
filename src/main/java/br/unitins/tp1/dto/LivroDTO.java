@@ -1,5 +1,6 @@
 package br.unitins.tp1.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -7,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import br.unitins.tp1.validation.Isbn;
 
@@ -21,8 +23,8 @@ public record LivroDTO(
     @Isbn
     String isbn,
     @NotNull(message = "O preço deve ser informado")
-    @Positive(message = "O preço deve ser positivo")
-    Double preco,
+    @PositiveOrZero(message = "O preço não pode ser negativo")
+    BigDecimal preco,
     @NotNull(message = "A data de publicação deve ser informada")
     LocalDate dataPublicacao,
     @NotNull(message = "A editora deve ser informada")

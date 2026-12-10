@@ -1,22 +1,25 @@
 package br.unitins.tp1.dto;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 import br.unitins.tp1.model.LivroFisico;
+import br.unitins.tp1.model.StatusCatalogo;
 
 public record LivroFisicoResponseDTO(
     Long id,
     String titulo,
     String autor,
     String isbn,
-    Double preco,
+    BigDecimal preco,
     LocalDate dataPublicacao,
     Long idEditora,
     Double pesoKg,
     Integer quantidadeEstoque,
     String tipoCapa,
-    List<CategoriaResponseDTO> categorias
+    List<CategoriaResponseDTO> categorias,
+    StatusCatalogo statusCatalogo
 ) {
     public static LivroFisicoResponseDTO fromEntity(LivroFisico livro) {
         return new LivroFisicoResponseDTO(
@@ -30,7 +33,8 @@ public record LivroFisicoResponseDTO(
             livro.getPesoKg(),
             livro.getQuantidadeEstoque(),
             livro.getTipoCapa(),
-            livro.getCategorias().stream().map(CategoriaResponseDTO::valueOf).toList()
+            livro.getCategorias().stream().map(CategoriaResponseDTO::valueOf).toList(),
+            livro.getStatusCatalogo()
         );
     }
 }

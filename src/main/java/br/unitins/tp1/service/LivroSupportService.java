@@ -30,7 +30,6 @@ public class LivroSupportService {
             String titulo,
             String autor,
             String isbn,
-            Double preco,
             java.time.LocalDate dataPublicacao,
             Long idEditora,
             List<Long> idsCategorias) {
@@ -49,7 +48,6 @@ public class LivroSupportService {
         livro.setTitulo(titulo);
         livro.setAutor(autor);
         livro.setIsbn(isbnNormalizado);
-        livro.setPreco(preco);
         livro.setDataPublicacao(dataPublicacao);
         livro.setEditora(editora);
         livro.setCategorias(livroCategoriaService.findCategorias(idsCategorias));
@@ -61,7 +59,6 @@ public class LivroSupportService {
                 dto.titulo(),
                 dto.autor(),
                 dto.isbn(),
-                dto.preco(),
                 dto.dataPublicacao(),
                 dto.idEditora(),
                 dto.idsCategorias());

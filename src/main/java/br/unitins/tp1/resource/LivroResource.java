@@ -6,15 +6,15 @@ import br.unitins.tp1.dto.LivroResponseDTO;
 import br.unitins.tp1.service.LivroService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
+import jakarta.annotation.security.PermitAll;
 
 @Path("/livros")
+@PermitAll
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 
@@ -50,13 +50,6 @@ public class LivroResource {
     @Path("/buscar/editora/{editora}")
     public List<LivroResponseDTO> buscarPorEditora(@PathParam("editora") String editora) {
         return livroService.findByEditora(editora);
-    }
-
-    @DELETE
-    @Path("deletar/{id}")
-    public Response excluir(@PathParam("id") Long id) {
-        livroService.delete(id);
-        return Response.ok().build();
     }
 
 }

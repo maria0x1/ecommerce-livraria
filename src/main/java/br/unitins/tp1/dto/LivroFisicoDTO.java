@@ -1,6 +1,7 @@
 package br.unitins.tp1.dto;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
@@ -22,8 +23,8 @@ public record LivroFisicoDTO(
     @Isbn
     String isbn,
     @NotNull(message = "O preço deve ser informado")
-    @Positive(message = "O preço deve ser positivo")
-    Double preco,
+    @PositiveOrZero(message = "O preço não pode ser negativo")
+    BigDecimal preco,
     @NotNull(message = "A data de publicação deve ser informada")
     LocalDate dataPublicacao,
     @NotNull(message = "A editora deve ser informada")

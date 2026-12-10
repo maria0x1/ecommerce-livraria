@@ -5,6 +5,7 @@ import br.unitins.tp1.dto.LivroFisicoResponseDTO;
 import br.unitins.tp1.model.LivroFisico;
 import br.unitins.tp1.repository.LivroFisicoRepository;
 import java.util.List;
+import java.math.BigDecimal;
 import jakarta.persistence.LockModeType;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -21,10 +22,17 @@ public class LivroFisicoServiceImpl implements LivroFisicoService {
     @Inject
     LivroSupportService livroSupportService;
 
+    @Inject
+    HistoricoPrecoLivroService historicoPrecoLivroService;
+
+    @Inject
+    LivroLifecycleService livroLifecycleService;
+
     @Override
     @Transactional
     public LivroFisicoResponseDTO create(@Valid LivroFisicoDTO dto) {
         LivroFisico livro = new LivroFisico();
+        historicoPrecoLivroService.prepararPrecoInicial(livro, dto.preco());
         preencher(livro, dto);
         livroFisicoRepository.persist(livro);
         return LivroFisicoResponseDTO.fromEntity(livro);
@@ -39,6 +47,7 @@ public class LivroFisicoServiceImpl implements LivroFisicoService {
         }
 
         preencher(livro, dto);
+        historicoPrecoLivroService.alterarPreco(livro, dto.preco());
         return LivroFisicoResponseDTO.fromEntity(livro);
     }
 
@@ -63,9 +72,7 @@ public class LivroFisicoServiceImpl implements LivroFisicoService {
     @Override
     @Transactional
     public void delete(Long id) {
-        if (!livroFisicoRepository.deleteById(id)) {
-            throw new NotFoundException();
-        }
+        livroLifecycleService.excluirFisicamente(buscarLivro(id));
     }
 
     @Override
@@ -85,25 +92,49 @@ public class LivroFisicoServiceImpl implements LivroFisicoService {
 
     @Override
     @Transactional
-    public LivroFisicoResponseDTO aplicarDesconto(Long id, Double percentual) {
+    public LivroFisicoResponseDTO aplicarDesconto(Long id, BigDecimal percentual) {
         LivroFisico livro = livroFisicoRepository.findById(id);
         if (livro == null) {
             throw new NotFoundException();
         }
         try {
-            livro.aplicarDesconto(percentual);
+            historicoPrecoLivroService.alterarPreco(livro, livro.aplicarDesconto(percentual));
         } catch (IllegalArgumentException | IllegalStateException exception) {
             throw new jakarta.ws.rs.BadRequestException(exception.getMessage(), exception);
         }
         return LivroFisicoResponseDTO.fromEntity(livro);
     }
 
+    @Override
+    @Transactional
+    public LivroFisicoResponseDTO publicar(Long id) {
+        LivroFisico livro = buscarLivro(id);
+        livroLifecycleService.publicar(livro);
+        return LivroFisicoResponseDTO.fromEntity(livro);
+    }
+
+    @Override
+    @Transactional
+    public LivroFisicoResponseDTO inativar(Long id) {
+        LivroFisico livro = buscarLivro(id);
+        livroLifecycleService.inativar(livro);
+        return LivroFisicoResponseDTO.fromEntity(livro);
+    }
+
     private void preencher(LivroFisico livro, LivroFisicoDTO dto) {
         livroSupportService.preencherDadosComuns(
-                livro, dto.titulo(), dto.autor(), dto.isbn(), dto.preco(), dto.dataPublicacao(),
+                livro, dto.titulo(), dto.autor(), dto.isbn(), dto.dataPublicacao(),
                 dto.idEditora(), dto.idsCategorias());
         livro.setPesoKg(dto.pesoKg());
         livro.setQuantidadeEstoque(dto.quantidadeEstoque());
         livro.setTipoCapa(dto.tipoCapa());
+    }
+
+    private LivroFisico buscarLivro(Long id) {
+        LivroFisico livro = livroFisicoRepository.findById(id);
+        if (livro == null) {
+            throw new NotFoundException();
+        }
+        return livro;
     }
 }

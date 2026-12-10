@@ -1,6 +1,7 @@
 package br.unitins.tp1.service;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 import br.unitins.tp1.dto.LivroFisicoDTO;
 import br.unitins.tp1.dto.LivroFisicoResponseDTO;
@@ -12,6 +13,8 @@ public interface LivroFisicoService {
     List<LivroFisicoResponseDTO> findAll();
     LivroFisicoResponseDTO findById(Long id);
     LivroFisicoResponseDTO baixarEstoque(Long id, Integer quantidade);
-    LivroFisicoResponseDTO aplicarDesconto(Long id, Double percentual);
+    LivroFisicoResponseDTO aplicarDesconto(Long id, BigDecimal percentual);
+    LivroFisicoResponseDTO publicar(Long id);
+    LivroFisicoResponseDTO inativar(Long id);
     void delete(Long id);
 }

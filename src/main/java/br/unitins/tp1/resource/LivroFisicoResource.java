@@ -25,8 +25,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import jakarta.annotation.security.RolesAllowed;
 
 @Path("/livros/fisicos")
+@RolesAllowed("ADMIN")
 @Tag(name = "Livros físicos")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -83,6 +85,20 @@ public class LivroFisicoResource {
             @PathParam("id") Long id,
             @Valid DescontoDTO dto) {
         return livroFisicoService.aplicarDesconto(id, dto.percentual());
+    }
+
+    @POST
+    @Path("/{id}/publicar")
+    @Operation(summary = "Publicar livro físico no catálogo")
+    public LivroFisicoResponseDTO publicar(@PathParam("id") Long id) {
+        return livroFisicoService.publicar(id);
+    }
+
+    @POST
+    @Path("/{id}/inativar")
+    @Operation(summary = "Inativar livro físico")
+    public LivroFisicoResponseDTO inativar(@PathParam("id") Long id) {
+        return livroFisicoService.inativar(id);
     }
 
     @DELETE

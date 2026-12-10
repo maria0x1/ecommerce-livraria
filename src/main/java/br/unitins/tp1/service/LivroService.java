@@ -5,7 +5,6 @@ import java.util.List;
 import br.unitins.tp1.dto.LivroResponseDTO;
 
 public interface LivroService {
-    void delete(Long id);
     LivroResponseDTO findByID(Long id);
     List<LivroResponseDTO> findAll();
     List<LivroResponseDTO> findByTitulo(String titulo);

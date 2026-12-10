@@ -24,6 +24,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 
 @Path("/editoras")
 @Tag(name = "Editoras")
@@ -35,6 +37,7 @@ public class EditoraResource {
     EditoraService editoraService;
 
     @POST
+    @RolesAllowed("ADMIN")
     @Operation(summary = "Criar editora")
     @APIResponse(responseCode = "201", description = "Editora criada",
             content = @Content(schema = @Schema(implementation = EditoraResponseDTO.class)))
@@ -44,6 +47,7 @@ public class EditoraResource {
     }
 
     @GET
+    @PermitAll
     @Operation(summary = "Listar editoras")
     @APIResponse(responseCode = "200", description = "Editoras",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = EditoraResponseDTO.class)))
@@ -53,6 +57,7 @@ public class EditoraResource {
     }
 
     @GET
+    @PermitAll
     @Path("/{id}")
     @Operation(summary = "Consultar editora")
     @APIResponse(responseCode = "200", description = "Editora encontrada",
@@ -62,6 +67,7 @@ public class EditoraResource {
     }
 
     @PUT
+    @RolesAllowed("ADMIN")
     @Path("/{id}")
     @Operation(summary = "Atualizar editora")
     @APIResponse(responseCode = "200", description = "Editora atualizada",
@@ -71,6 +77,7 @@ public class EditoraResource {
     }
 
     @DELETE
+    @RolesAllowed("ADMIN")
     @Path("/{id}")
     @Operation(summary = "Remover editora")
     @APIResponse(responseCode = "204", description = "Editora removida")

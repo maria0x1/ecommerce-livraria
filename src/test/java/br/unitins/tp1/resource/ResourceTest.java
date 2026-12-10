@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,8 +21,6 @@ import br.unitins.tp1.dto.LivroDigitalResponseDTO;
 import br.unitins.tp1.dto.LivroFisicoDTO;
 import br.unitins.tp1.dto.LivroFisicoResponseDTO;
 import br.unitins.tp1.dto.LivroResponseDTO;
-import br.unitins.tp1.dto.UsuarioAdminDTO;
-import br.unitins.tp1.dto.UsuarioAdminResponseDTO;
 import br.unitins.tp1.service.CategoriaService;
 import br.unitins.tp1.service.EditoraService;
 import br.unitins.tp1.service.LivroDigitalService;
@@ -35,7 +34,7 @@ import static org.mockito.Mockito.mock;
 class ResourceTest {
 
     @Test
-    void livroResourceDelegatesQueriesAndReturnsHttp200OnDelete() {
+    void livroResourceDelegatesCatalogQueries() {
         LivroService service = mock(LivroService.class);
         LivroResource resource = new LivroResource();
         resource.livroService = service;
@@ -47,14 +46,10 @@ class ResourceTest {
         resource.buscarPorTitulo("java");
         resource.buscarPorAutor("autor");
         resource.buscarPorEditora("editora");
-        Response response = resource.excluir(1L);
-
-        assertEquals(200, response.getStatus());
         verify(service).findByID(1L);
         verify(service).findByTitulo("java");
         verify(service).findByAutor("autor");
         verify(service).findByEditora("editora");
-        verify(service).delete(1L);
     }
 
     @Test
@@ -64,7 +59,7 @@ class ResourceTest {
         resource.livroFisicoService = service;
         LivroFisicoDTO dto = null;
         BaixaEstoqueDTO baixa = new BaixaEstoqueDTO(2);
-        DescontoDTO desconto = new DescontoDTO(10.0);
+        DescontoDTO desconto = new DescontoDTO(new BigDecimal("10.0"));
         when(service.findAll()).thenReturn(List.of());
 
         assertEquals(200, Response.ok(resource.listarTodos()).build().getStatus());
@@ -73,13 +68,17 @@ class ResourceTest {
         resource.atualizar(1L, dto);
         resource.baixarEstoque(1L, baixa);
         resource.aplicarDesconto(1L, desconto);
+        resource.publicar(1L);
+        resource.inativar(1L);
         assertEquals(204, resource.excluir(1L).getStatus());
 
         verify(service).create(dto);
         verify(service).findById(1L);
         verify(service).update(1L, dto);
         verify(service).baixarEstoque(1L, 2);
-        verify(service).aplicarDesconto(1L, 10.0);
+        verify(service).aplicarDesconto(1L, new BigDecimal("10.0"));
+        verify(service).publicar(1L);
+        verify(service).inativar(1L);
         verify(service).delete(1L);
     }
 
@@ -89,7 +88,7 @@ class ResourceTest {
         LivroDigitalResource resource = new LivroDigitalResource();
         resource.livroDigitalService = service;
         LivroDigitalDTO dto = null;
-        DescontoDTO desconto = new DescontoDTO(10.0);
+        DescontoDTO desconto = new DescontoDTO(new BigDecimal("10.0"));
         when(service.findAll()).thenReturn(List.of());
 
         assertEquals(200, Response.ok(resource.listarTodos()).build().getStatus());
@@ -97,12 +96,16 @@ class ResourceTest {
         resource.buscarPorId(1L);
         resource.atualizar(1L, dto);
         resource.aplicarDesconto(1L, desconto);
+        resource.publicar(1L);
+        resource.inativar(1L);
         assertEquals(204, resource.excluir(1L).getStatus());
 
         verify(service).create(dto);
         verify(service).findById(1L);
         verify(service).update(1L, dto);
-        verify(service).aplicarDesconto(1L, 10.0);
+        verify(service).aplicarDesconto(1L, new BigDecimal("10.0"));
+        verify(service).publicar(1L);
+        verify(service).inativar(1L);
         verify(service).delete(1L);
     }
 
@@ -149,24 +152,24 @@ class ResourceTest {
     }
 
     @Test
-    void usuarioAdminResourceDelegatesOperationsAndReturnsExpectedStatuses() {
+    void usuarioAdminResourceIsReadOnlyForLegacyRecords() {
         UsuarioAdminService service = mock(UsuarioAdminService.class);
         UsuarioAdminResource resource = new UsuarioAdminResource();
         resource.usuarioAdminService = service;
-        UsuarioAdminDTO dto = null;
         when(service.findAll()).thenReturn(List.of());
 
-        assertEquals(201, resource.create(dto).getStatus());
+        assertEquals(410, resource.create().getStatus());
         assertEquals(200, resource.findAll().getStatus());
         resource.findById(1L);
-        resource.update(1L, dto);
-        assertEquals(204, resource.delete(1L).getStatus());
+        assertEquals(410, resource.update(1L).getStatus());
+        assertEquals(410, resource.delete(1L).getStatus());
 
-        verify(service).create(dto);
         verify(service).findAll();
         verify(service).findById(1L);
-        verify(service).update(1L, dto);
-        verify(service).delete(1L);
+        org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).create(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).update(
+                org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).delete(1L);
     }
 
 }

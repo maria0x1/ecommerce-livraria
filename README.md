@@ -51,7 +51,7 @@ Validation errors, malformed requests (`BadRequestException`), and missing resou
 
 ## Administrative resources
 
-The administrative CRUD endpoints are:
+The administrative endpoints are:
 
 - `/editoras`
 - `/categorias`
@@ -59,37 +59,15 @@ The administrative CRUD endpoints are:
 - `/livros/fisicos`
 - `/livros/digitais`
 
-Each supports collection `GET`, item `GET /{id}`, `POST` (201 Created), `PUT /{id}`, and `DELETE /{id}` (204 No Content). Physical and digital book request bodies require a non-empty `idsCategorias` array to match the UML cardinality; category IDs that do not exist are rejected with `404 Not Found`. When updating, the array replaces the book's existing category associations.
+Category, publisher, and book resources support administrative CRUD; `POST` returns 201 and `DELETE` returns 204. `/usuarios-admin` is retained for ADMIN-only reads; writes/deletes return 410 while Keycloak migration is pending. Physical and digital book request bodies require a non-empty `idsCategorias` array to match the UML cardinality; category IDs that do not exist are rejected with `404 Not Found`. When updating, the array replaces the book's existing category associations.
 
 Administrator creation and updates accept a nested `perfilAcesso` object. `nivel` uses the enum names `ROOT`, `GERENTE`, or `OPERACIONAL` in JSON. Each enum also has a stable numeric ID and label for internal use; JPA persists the enum name rather than its ordinal or ID.
 
-## Swagger, passwords, and profiles
+## Swagger and development configuration
 
-In development, open Swagger UI at <http://localhost:8080/q/swagger-ui>; the OpenAPI document is at <http://localhost:8080/q/openapi>. Set `DB_PASSWORD` in the shell before starting Quarkus. For example, in PowerShell:
+In development, open Swagger UI at <http://localhost:8080/q/swagger-ui>; the OpenAPI document is at <http://localhost:8080/q/openapi>. Configure `DB_USERNAME`, `DB_PASSWORD`, and `DB_JDBC_URL` in the environment before starting Quarkus. Keycloak configuration is documented in the section above. No development administrator password or local login endpoint is provided; create and assign test identities in Keycloak.
 
-```powershell
-$env:DB_PASSWORD = '<senha-do-postgres-local>'
-.\mvnw.cmd quarkus:dev
-```
-
-The development-only seed creates `root` with the password `LivrariaDev#2026`. Use it only with a local development database: `%dev` uses `drop-and-create` and reloads the seed, so its data is erased when the schema is recreated. Production must use a different credential and must not load this seed.
-
-To test user creation, call `POST /usuarios-admin` with a nested profile:
-
-```json
-{
-  "nomeCompleto": "Administrador de Teste",
-  "login": "admin-teste",
-  "senha": "uma-senha-de-teste",
-  "perfilAcesso": {
-    "nivel": "ROOT",
-    "permissoesDetalhadas": "Acesso de desenvolvimento"
-  }
-}
-```
-
-Passwords are stored as PBKDF2-HMAC-SHA256 hashes with an independent random salt. `GET /usuarios-admin` and `GET /usuarios-admin/{id}` return neither the open password nor its hash. Password verification is a domain service operation and should be tested with automated tests; there is deliberately no debug endpoint that reveals hashes. The profile is currently persisted metadata, not an authorization mechanism: routes are not protected by `ROOT`, `GERENTE`, or `OPERACIONAL`, and no login/JWT endpoint is provided yet. Do not expose this API to untrusted networks until authentication and route-level authorization are implemented.
-
+The legacy `usuario_admin` records remain available for migration review. Its HTTP resource allows ADMIN-only reads; create, update, and delete return `410 Gone` so this API cannot create local admin credentials or remove records before migration is confirmed. Existing rows are not deleted by this change.
 Publisher CNPJ values are normalized to uppercase alphanumeric characters, validated with check digits, and unique. This accepts both numeric CNPJs and the current alphanumeric format.
 
 Book payload fields follow the UML names: `isbn`, `preco`, `dataPublicacao`, `pesoKg`, `quantidadeEstoque`, `tipoCapa`, `formatoArquivo`, `tamanhoMb`, and `licencaDrm`. This changes the previous JSON property names. Stock reduction and price discount are available at:
@@ -99,13 +77,34 @@ Book payload fields follow the UML names: `isbn`, `preco`, `dataPublicacao`, `pe
 
 Concrete shipping rates and secure temporary download links require a configured provider/storage and business rules; these are not fabricated by the API.
 
+## Clientes, endereços, estados e cidades
+
+A API expõe o perfil do cliente em `/clientes/me` e os endereços em `/clientes/me/enderecos`. As operações exigem a role `CLIENTE` e usam o `sub` do JWT validado para localizar o proprietário. Nenhuma rota aceita `clienteId` ou `keycloakId` enviados pelo cliente. O cliente deve primeiro se cadastrar no Keycloak e receber a role padrão `CLIENTE`; depois envia seu perfil à API. O cadastro local é transacional e repetição para o mesmo `sub` retorna o registro existente, permitindo retomar a conclusão do perfil se a resposta anterior se perder. Como a identidade nasce no fluxo externo do Keycloak, uma falha na gravação local deixa a conta em onboarding pendente: sem perfil, operações de cliente retornam `404` e nenhum dado de domínio fica acessível. A compensação automática é o reenvio idempotente do perfil após corrigir a causa; identidades com conflitos irrecuperáveis devem ser desativadas no Keycloak durante a revisão operacional.
+
+CPF é validado e armazenado com 11 dígitos e unicidade no banco. Endereços sempre pertencem ao cliente resolvido do token. Estados e cidades são referências públicas somente de leitura.
+
+## Keycloak e autorização
+
+O serviço valida access tokens bearer com Quarkus OIDC. Configure no ambiente da API:
+
+- `KEYCLOAK_URL`: URL base do servidor, sem `/realms/...`.
+- `KEYCLOAK_REALM`: realm que emite os tokens.
+- `KEYCLOAK_CLIENT_ID`: client identificador da API no realm.
+- `KEYCLOAK_CLIENT_SECRET`: necessário somente para fluxos de cliente confidencial, como chamadas futuras à Admin API; a validação de JWT por JWKS não exige esse segredo.
+- `DB_USERNAME`, `DB_PASSWORD` e opcionalmente `DB_JDBC_URL` para PostgreSQL.
+
+No Keycloak, configure o client da API como resource server e crie as realm roles `ADMIN` e `CLIENTE`. Configure um audience mapper para incluir o `KEYCLOAK_CLIENT_ID` da API no claim `aud`, e garanta que as roles atribuídas sejam incluídas no access token em `realm_access.roles`. A API valida issuer, assinatura, expiração e audience. Configure `CLIENTE` como role padrão de novos usuários (ou atribua-a pelo fluxo de cadastro) e atribua `ADMIN` explicitamente aos administradores. O client usado pelo frontend deve usar Authorization Code Flow com PKCE e redirect URIs restritas aos domínios da aplicação. Não habilite password grant para o frontend.
+
+Os endpoints de livros físicos/digitais, categorias/editoras administrativas e `/usuarios-admin` exigem `ADMIN`. A busca geral do catálogo e os GETs de estados/cidades são públicos. As rotas `/clientes/me` e `/clientes/me/enderecos` exigem `CLIENTE`. Rotas JAX-RS sem anotação de acesso são negadas por padrão.
+
+A tabela e entidade legadas `usuario_admin` são mantidas nesta etapa para permitir migração assistida; ainda não se deve removê-las. As contas administrativas precisam ser recriadas/testadas no Keycloak e receber `ADMIN` antes de uma migração/remoção futura. Login, sessão, recuperação e alteração de senha ficam exclusivamente nos fluxos do Keycloak; a API não emite tokens nem implementa esses fluxos.
 ## Database and migrations
 
 `src/main/resources/import.sql` contains local demonstration data, including the development-only ROOT account. Keep real production credentials out of this file and out of source-controlled configuration. Set `DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_JDBC_URL` through the deployment environment. For Swagger testing, point `DB_JDBC_URL` to a disposable development database before starting the app because `%dev` recreates its schema.
 
 The `%prod` profile applies versioned Flyway migrations and validates the Hibernate schema. Existing non-empty databases are baselined at migration version 1 before the UML alignment migration is applied. Review backups and resolve duplicate CNPJs, null CNPJs, and books without a publisher before rollout; the migration adds a unique CNPJ index and requires each book to reference an editor. Books that have no existing category are linked to an inactive `Sem categoria` migration category. The migration adds ISBN, price, and publication date as nullable for pre-existing books because reliable values cannot be inferred; new API writes validate these fields.
 
-SQL statement logging is enabled only for development. Bind-parameter logging is disabled to avoid writing personal data or password hashes to logs.
+SQL statement and bind-parameter logging are disabled to avoid writing personal data, tokens, or password hashes to logs.
 
 If you want to build an _über-jar_, execute the following command:
 

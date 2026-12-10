@@ -17,16 +17,8 @@ public class LivroServiceImpl implements LivroService {
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        if (!livroRepository.deleteById(id)) {
-            throw new NotFoundException();
-        }
-    }
-
-    @Override
-    @Transactional
     public LivroResponseDTO findByID(Long id) {
-        Livro livro = livroRepository.findById(id);
+        Livro livro = livroRepository.findPublicadoById(id);
         if (livro == null) {
             throw new NotFoundException();
         }
@@ -36,7 +28,7 @@ public class LivroServiceImpl implements LivroService {
     @Override
     @Transactional
     public List<LivroResponseDTO> findAll() {
-        return livroRepository.listAll()
+        return livroRepository.findCatalogo()
                 .stream()
                 .map(LivroResponseDTO::fromEntity)
                 .toList();
@@ -45,8 +37,7 @@ public class LivroServiceImpl implements LivroService {
     @Override
     @Transactional
     public List<LivroResponseDTO> findByTitulo(String titulo) {
-        return livroRepository.find("UPPER(titulo) LIKE ?1", "%" + titulo.toUpperCase() + "%")
-                .list()
+        return livroRepository.findByTitulo(titulo)
                 .stream()
                 .map(LivroResponseDTO::fromEntity)
                 .toList();
@@ -55,8 +46,7 @@ public class LivroServiceImpl implements LivroService {
     @Override
     @Transactional
     public List<LivroResponseDTO> findByAutor(String autor) {
-        return livroRepository.find("UPPER(autor) LIKE ?1", "%" + autor.toUpperCase() + "%")
-                .list()
+        return livroRepository.findByAutor(autor)
                 .stream()
                 .map(LivroResponseDTO::fromEntity)
                 .toList();

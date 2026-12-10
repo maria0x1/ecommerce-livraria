@@ -24,6 +24,8 @@ import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 
 @Path("/categorias")
 @Tag(name = "Categorias")
@@ -35,6 +37,7 @@ public class CategoriaResource {
     CategoriaService categoriaService;
 
     @POST
+    @RolesAllowed("ADMIN")
     @Operation(summary = "Criar categoria")
     @APIResponse(responseCode = "201", description = "Categoria criada",
             content = @Content(schema = @Schema(implementation = CategoriaResponseDTO.class)))
@@ -44,6 +47,7 @@ public class CategoriaResource {
     }
 
     @GET
+    @PermitAll
     @Operation(summary = "Listar categorias")
     @APIResponse(responseCode = "200", description = "Categorias",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = CategoriaResponseDTO.class)))
@@ -53,6 +57,7 @@ public class CategoriaResource {
     }
 
     @GET
+    @PermitAll
     @Path("/{id}")
     @Operation(summary = "Consultar categoria")
     @APIResponse(responseCode = "200", description = "Categoria encontrada",
@@ -62,6 +67,7 @@ public class CategoriaResource {
     }
 
     @PUT
+    @RolesAllowed("ADMIN")
     @Path("/{id}")
     @Operation(summary = "Atualizar categoria")
     @APIResponse(responseCode = "200", description = "Categoria atualizada",
@@ -71,6 +77,7 @@ public class CategoriaResource {
     }
 
     @DELETE
+    @RolesAllowed("ADMIN")
     @Path("/{id}")
     @Operation(summary = "Remover categoria")
     @APIResponse(responseCode = "204", description = "Categoria removida")
