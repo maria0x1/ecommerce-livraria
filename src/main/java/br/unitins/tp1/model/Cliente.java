@@ -23,9 +23,8 @@ public class Cliente extends DefaultEntity {
     @Column(nullable = false, length = 120)
     private String nome;
 
-    @NotBlank
     @Size(min = 11, max = 11)
-    @Column(nullable = false, unique = true, length = 11)
+    @Column(unique = true, length = 11)
     private String cpf;
 
     @Size(max = 30)

@@ -14,6 +14,7 @@ public class PerfilAcesso extends DefaultEntity {
     @Enumerated(EnumType.STRING)
     private NivelAcesso nivel;
 
+    @Column(name = "permissoes_detalhadas")
     private String permissoesDetalhadas;
 
     public NivelAcesso getNivel() {

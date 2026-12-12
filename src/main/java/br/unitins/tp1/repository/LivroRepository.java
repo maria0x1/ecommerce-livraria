@@ -5,6 +5,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import br.unitins.tp1.model.Livro;
 import br.unitins.tp1.model.StatusCatalogo;
 import java.util.List;  
+import jakarta.persistence.LockModeType;
 
 @ApplicationScoped
 
@@ -15,6 +16,10 @@ public class LivroRepository implements PanacheRepository<Livro>{
 
     public Livro findPublicadoById(Long id) {
         return find("id = ?1 and statusCatalogo = ?2", id, StatusCatalogo.PUBLICADO).firstResult();
+    }
+    public Livro findPublicadoByIdForUpdate(Long id) {
+        return find("id = ?1 and statusCatalogo = ?2", id, StatusCatalogo.PUBLICADO)
+                .withLock(LockModeType.PESSIMISTIC_WRITE).firstResult();
     }
 
     public List<Livro> findByTitulo(String titulo){

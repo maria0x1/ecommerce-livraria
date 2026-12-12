@@ -34,6 +34,8 @@ import jakarta.annotation.security.RolesAllowed;
 @Consumes(MediaType.APPLICATION_JSON)
 public class LivroFisicoResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(LivroFisicoResource.class);
+
     @Inject
     LivroFisicoService livroFisicoService;
 
@@ -42,6 +44,7 @@ public class LivroFisicoResource {
     @APIResponse(responseCode = "200", description = "Livros físicos",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = LivroFisicoResponseDTO.class)))
     public List<LivroFisicoResponseDTO> listarTodos() {
+        LOG.debug("Consulta administrativa de livros físicos.");
         return livroFisicoService.findAll();
     }
 
@@ -50,6 +53,7 @@ public class LivroFisicoResource {
     @APIResponse(responseCode = "201", description = "Livro físico criado",
             content = @Content(schema = @Schema(implementation = LivroFisicoResponseDTO.class)))
     public Response inserir(@Valid LivroFisicoDTO dto) {
+        LOG.info("Solicitada criação de livro físico.");
         return Response.status(Status.CREATED).entity(livroFisicoService.create(dto)).build();
     }
 
@@ -57,6 +61,7 @@ public class LivroFisicoResource {
     @Path("/{id}")
     @Operation(summary = "Consultar livro físico")
     public LivroFisicoResponseDTO buscarPorId(@PathParam("id") Long id) {
+        LOG.debugf("Consulta administrativa de livro físico id=%s.", id);
         return livroFisicoService.findById(id);
     }
 
@@ -66,6 +71,7 @@ public class LivroFisicoResource {
     public LivroFisicoResponseDTO atualizar(
             @PathParam("id") Long id,
             @Valid LivroFisicoDTO dto) {
+        LOG.infof("Atualização administrativa de livro físico id=%s.", id);
         return livroFisicoService.update(id, dto);
     }
 
@@ -75,6 +81,7 @@ public class LivroFisicoResource {
     public LivroFisicoResponseDTO baixarEstoque(
             @PathParam("id") Long id,
             @Valid BaixaEstoqueDTO dto) {
+        LOG.infof("Baixa administrativa de estoque do livro físico id=%s.", id);
         return livroFisicoService.baixarEstoque(id, dto.quantidade());
     }
 
@@ -84,6 +91,7 @@ public class LivroFisicoResource {
     public LivroFisicoResponseDTO aplicarDesconto(
             @PathParam("id") Long id,
             @Valid DescontoDTO dto) {
+        LOG.infof("Aplicação de desconto ao livro físico id=%s.", id);
         return livroFisicoService.aplicarDesconto(id, dto.percentual());
     }
 
@@ -91,6 +99,7 @@ public class LivroFisicoResource {
     @Path("/{id}/publicar")
     @Operation(summary = "Publicar livro físico no catálogo")
     public LivroFisicoResponseDTO publicar(@PathParam("id") Long id) {
+        LOG.infof("Publicação de livro físico id=%s.", id);
         return livroFisicoService.publicar(id);
     }
 
@@ -98,6 +107,7 @@ public class LivroFisicoResource {
     @Path("/{id}/inativar")
     @Operation(summary = "Inativar livro físico")
     public LivroFisicoResponseDTO inativar(@PathParam("id") Long id) {
+        LOG.infof("Inativação de livro físico id=%s.", id);
         return livroFisicoService.inativar(id);
     }
 
@@ -106,6 +116,7 @@ public class LivroFisicoResource {
     @Operation(summary = "Remover livro físico")
     @APIResponse(responseCode = "204", description = "Livro físico removido")
     public Response excluir(@PathParam("id") Long id) {
+        LOG.infof("Solicitada exclusão administrativa de livro físico id=%s.", id);
         livroFisicoService.delete(id);
         return Response.status(Status.NO_CONTENT).build();
     }

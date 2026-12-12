@@ -37,7 +37,7 @@ public class LivroSupportService {
         Long idAtual = livro.getId();
         Livro isbnExistente = livroRepository.find("isbn", isbnNormalizado).firstResult();
         if (isbnExistente != null && !isbnExistente.getId().equals(idAtual)) {
-            throw new BadRequestException("O ISBN informado já está cadastrado.");
+            throw new br.unitins.tp1.exception.ConflictException("O ISBN informado já está cadastrado.");
         }
 
         Editora editora = editoraRepository.findById(idEditora);

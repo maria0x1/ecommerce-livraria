@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.unitins.tp1.dto.EditoraDTO;
 import br.unitins.tp1.dto.EditoraResponseDTO;
+import br.unitins.tp1.exception.ConflictException;
 import br.unitins.tp1.model.CnpjUtils;
 import br.unitins.tp1.model.Editora;
 import br.unitins.tp1.repository.EditoraRepository;
@@ -61,7 +62,7 @@ public class EditoraServiceImpl implements EditoraService {
             throw new NotFoundException();
         }
         if (livroRepository.count("editora.id", id) > 0) {
-            throw new BadRequestException("A editora está associada a um ou mais livros.");
+            throw new ConflictException("A editora está associada a um ou mais livros.");
         }
         if (!editoraRepository.deleteById(id)) {
             throw new NotFoundException();
@@ -78,7 +79,7 @@ public class EditoraServiceImpl implements EditoraService {
     private void ensureCnpjAvailable(String cnpj, Long currentId) {
         Editora existente = editoraRepository.find("cnpj", CnpjUtils.normalize(cnpj)).firstResult();
         if (existente != null && !existente.getId().equals(currentId)) {
-            throw new BadRequestException("O CNPJ informado já está cadastrado.");
+            throw new ConflictException("O CNPJ informado já está cadastrado.");
         }
     }
 

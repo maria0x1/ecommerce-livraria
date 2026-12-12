@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ForbiddenException;
 
 /** Resolves the authenticated Keycloak subject and its local customer domain record. */
 @ApplicationScoped
@@ -35,6 +36,7 @@ public class UsuarioAutenticadoService {
         if (cliente == null) {
             throw new NotFoundException("Não existe cadastro de cliente para a identidade autenticada.");
         }
+        if (!cliente.isAtivo()) throw new ForbiddenException("A conta do cliente estÃ¡ inativa.");
         return cliente;
     }
 }

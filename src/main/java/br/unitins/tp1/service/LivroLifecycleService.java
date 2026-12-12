@@ -1,6 +1,7 @@
 package br.unitins.tp1.service;
 
 import br.unitins.tp1.model.Livro;
+import br.unitins.tp1.exception.ConflictException;
 import br.unitins.tp1.repository.HistoricoPrecoLivroRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -32,7 +33,7 @@ public class LivroLifecycleService {
     @Transactional
     public void excluirFisicamente(Livro livro) {
         if (historicoPrecoLivroRepository.existeParaLivro(livro.getId())) {
-            throw new BadRequestException(
+            throw new ConflictException(
                     "Não é possível excluir fisicamente o livro: existem registros de histórico de preços. Inative-o para preservar o histórico.");
         }
 
@@ -41,7 +42,7 @@ public class LivroLifecycleService {
             entityManager.flush();
         } catch (PersistenceException exception) {
             if (temViolacaoDeChaveEstrangeira(exception)) {
-                throw new BadRequestException(
+                throw new ConflictException(
                         "Não é possível excluir fisicamente o livro: existem registros dependentes que precisam ser preservados. Inative-o.",
                         exception);
             }

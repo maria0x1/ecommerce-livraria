@@ -31,6 +31,7 @@ import jakarta.annotation.security.RolesAllowed;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class UsuarioAdminResource {
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(UsuarioAdminResource.class);
 
     @Inject
     UsuarioAdminService usuarioAdminService;
@@ -39,6 +40,7 @@ public class UsuarioAdminResource {
     @Operation(summary = "Criar usuário administrativo")
     @APIResponse(responseCode = "410", description = "Gerenciamento de contas deve ser feito no Keycloak")
     public Response create() {
+        LOG.warn("Tentativa administrativa de criar conta legada fora do Keycloak.");
         return legadoSomenteLeitura();
     }
 
@@ -47,6 +49,7 @@ public class UsuarioAdminResource {
     @APIResponse(responseCode = "200", description = "Usuários",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = UsuarioAdminResponseDTO.class)))
     public Response findAll() {
+        LOG.debug("Consulta de registros administrativos legados.");
         List<UsuarioAdminResponseDTO> usuarios = usuarioAdminService.findAll();
         return Response.ok(usuarios).build();
     }
@@ -57,6 +60,7 @@ public class UsuarioAdminResource {
     @APIResponse(responseCode = "200", description = "Usuário encontrado",
             content = @Content(schema = @Schema(implementation = UsuarioAdminResponseDTO.class)))
     public Response findById(@PathParam("id") Long id) {
+        LOG.debugf("Consulta de registro administrativo legado id=%s.", id);
         return Response.ok(usuarioAdminService.findById(id)).build();
     }
 
@@ -65,6 +69,7 @@ public class UsuarioAdminResource {
     @Operation(summary = "Atualizar usuário administrativo")
     @APIResponse(responseCode = "410", description = "Gerenciamento de contas deve ser feito no Keycloak")
     public Response update(@PathParam("id") Long id) {
+        LOG.warnf("Tentativa de alterar registro administrativo legado id=%s.", id);
         return legadoSomenteLeitura();
     }
 
@@ -73,6 +78,7 @@ public class UsuarioAdminResource {
     @Operation(summary = "Remover usuário administrativo")
     @APIResponse(responseCode = "410", description = "Os registros legados são preservados durante a migração")
     public Response delete(@PathParam("id") Long id) {
+        LOG.warnf("Tentativa de excluir registro administrativo legado id=%s.", id);
         return legadoSomenteLeitura();
     }
 

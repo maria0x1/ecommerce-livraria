@@ -18,6 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Cidades")
 @Produces(MediaType.APPLICATION_JSON)
 public class CidadeResource {
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(CidadeResource.class);
 
     @Inject
     CidadeService cidadeService;
@@ -26,6 +27,7 @@ public class CidadeResource {
     @PermitAll
     @Operation(summary = "Listar cidades")
     public List<CidadeResponseDTO> findAll() {
+        LOG.debug("Consulta pública de cidades.");
         return cidadeService.findAll();
     }
 
@@ -34,6 +36,7 @@ public class CidadeResource {
     @Path("/{id}")
     @Operation(summary = "Consultar cidade")
     public CidadeResponseDTO findById(@PathParam("id") Long id) {
+        LOG.debugf("Consulta pública de cidade id=%s.", id);
         return cidadeService.findById(id);
     }
 }

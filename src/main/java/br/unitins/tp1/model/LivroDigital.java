@@ -9,11 +9,14 @@ import jakarta.validation.constraints.Positive;
 @Table(name = "livro_digital")
 public class LivroDigital extends Livro {
     @NotBlank
+    @jakarta.persistence.Column(name = "formato_arquivo")
     private String formatoArquivo;
 
     @Positive
+    @jakarta.persistence.Column(name = "tamanho_mb")
     private Double tamanhoMb;
 
+    @jakarta.persistence.Column(name = "licenca_drm")
     private String licencaDrm;
     
     public String getFormatoArquivo() {

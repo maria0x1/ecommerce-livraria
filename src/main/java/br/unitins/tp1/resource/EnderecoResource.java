@@ -27,6 +27,8 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class EnderecoResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(EnderecoResource.class);
+
     @Inject
     EnderecoService enderecoService;
 
@@ -35,30 +37,35 @@ public class EnderecoResource {
 
     @POST
     public Response cadastrar(@Valid EnderecoDTO dto) {
+        LOG.info("Cadastro de endereço para titular autenticado.");
         EnderecoResponseDTO endereco = enderecoService.create(getSubjectDoTitular(), dto);
         return Response.status(Response.Status.CREATED).entity(endereco).build();
     }
 
     @GET
     public List<EnderecoResponseDTO> listar() {
+        LOG.debug("Consulta de endereços do titular autenticado.");
         return enderecoService.listarDoTitular(getSubjectDoTitular());
     }
 
     @GET
     @Path("/{id}")
     public EnderecoResponseDTO buscar(@PathParam("id") Long id) {
+        LOG.debugf("Consulta de endereço id=%s do titular autenticado.", id);
         return enderecoService.buscarDoTitular(getSubjectDoTitular(), id);
     }
 
     @PUT
     @Path("/{id}")
     public EnderecoResponseDTO atualizar(@PathParam("id") Long id, @Valid EnderecoDTO dto) {
+        LOG.infof("Atualização de endereço id=%s do titular autenticado.", id);
         return enderecoService.updateDoTitular(getSubjectDoTitular(), id, dto);
     }
 
     @DELETE
     @Path("/{id}")
     public Response excluir(@PathParam("id") Long id) {
+        LOG.infof("Exclusão de endereço id=%s do titular autenticado.", id);
         enderecoService.excluirDoTitular(getSubjectDoTitular(), id);
         return Response.noContent().build();
     }

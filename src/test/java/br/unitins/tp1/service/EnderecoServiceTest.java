@@ -68,6 +68,8 @@ class EnderecoServiceTest {
     @Test
     void addressLookupAlwaysScopesTheRepositoryQueryToTheAuthenticatedSubject() {
         String subject = "keycloak-subject-owner";
+        Cliente owner = new Cliente(); owner.setKeycloakId(subject); owner.setAtivo(true);
+        when(clienteRepository.findByKeycloakId(subject)).thenReturn(owner);
         Endereco endereco = enderecoDeTeste(subject);
         when(enderecoRepository.findByIdAndKeycloakId(45L, subject)).thenReturn(endereco);
 
@@ -78,6 +80,8 @@ class EnderecoServiceTest {
 
     @Test
     void addressOwnedByAnotherSubjectIsNotFound() {
+        Cliente owner = new Cliente(); owner.setKeycloakId("different-subject"); owner.setAtivo(true);
+        when(clienteRepository.findByKeycloakId("different-subject")).thenReturn(owner);
         when(enderecoRepository.findByIdAndKeycloakId(45L, "different-subject")).thenReturn(null);
 
         assertThrows(NotFoundException.class,

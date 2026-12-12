@@ -33,6 +33,8 @@ import jakarta.annotation.security.RolesAllowed;
 @Consumes(MediaType.APPLICATION_JSON)
 public class EditoraResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(EditoraResource.class);
+
     @Inject
     EditoraService editoraService;
 
@@ -42,6 +44,7 @@ public class EditoraResource {
     @APIResponse(responseCode = "201", description = "Editora criada",
             content = @Content(schema = @Schema(implementation = EditoraResponseDTO.class)))
     public Response create(@Valid EditoraDTO dto) {
+        LOG.info("Solicitada criação de editora.");
         EditoraResponseDTO editora = editoraService.create(dto);
         return Response.status(Status.CREATED).entity(editora).build();
     }
@@ -52,6 +55,7 @@ public class EditoraResource {
     @APIResponse(responseCode = "200", description = "Editoras",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = EditoraResponseDTO.class)))
     public Response findAll() {
+        LOG.debug("Consulta pública de editoras.");
         List<EditoraResponseDTO> editoras = editoraService.findAll();
         return Response.ok(editoras).build();
     }
@@ -63,6 +67,7 @@ public class EditoraResource {
     @APIResponse(responseCode = "200", description = "Editora encontrada",
             content = @Content(schema = @Schema(implementation = EditoraResponseDTO.class)))
     public Response findById(@PathParam("id") Long id) {
+        LOG.debugf("Consulta pública de editora id=%s.", id);
         return Response.ok(editoraService.findById(id)).build();
     }
 
@@ -73,6 +78,7 @@ public class EditoraResource {
     @APIResponse(responseCode = "200", description = "Editora atualizada",
             content = @Content(schema = @Schema(implementation = EditoraResponseDTO.class)))
     public Response update(@PathParam("id") Long id, @Valid EditoraDTO dto) {
+        LOG.infof("Atualização administrativa de editora id=%s.", id);
         return Response.ok(editoraService.update(id, dto)).build();
     }
 
@@ -82,6 +88,7 @@ public class EditoraResource {
     @Operation(summary = "Remover editora")
     @APIResponse(responseCode = "204", description = "Editora removida")
     public Response delete(@PathParam("id") Long id) {
+        LOG.infof("Solicitada exclusão administrativa de editora id=%s.", id);
         editoraService.delete(id);
         return Response.status(Status.NO_CONTENT).build();
     }

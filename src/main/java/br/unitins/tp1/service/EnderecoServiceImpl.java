@@ -51,7 +51,7 @@ public class EnderecoServiceImpl implements EnderecoService {
     @Override
     @Transactional
     public List<EnderecoResponseDTO> listarDoTitular(String keycloakId) {
-        validarIdentidade(keycloakId);
+        validarClienteAtivo(keycloakId);
         return enderecoRepository.findByKeycloakId(keycloakId).stream()
                 .map(EnderecoResponseDTO::valueOf)
                 .toList();
@@ -76,16 +76,24 @@ public class EnderecoServiceImpl implements EnderecoService {
         if (cliente == null) {
             throw new NotFoundException("Cliente não encontrado para a identidade autenticada.");
         }
+        if (!cliente.isAtivo()) throw new jakarta.ws.rs.ForbiddenException("A conta do cliente estÃ¡ inativa.");
         return cliente;
     }
 
     private Endereco buscarEnderecoDoTitular(String keycloakId, Long enderecoId) {
-        validarIdentidade(keycloakId);
+        validarClienteAtivo(keycloakId);
         Endereco endereco = enderecoRepository.findByIdAndKeycloakId(enderecoId, keycloakId);
         if (endereco == null) {
             throw new NotFoundException("Endereço não encontrado para o titular autenticado.");
         }
         return endereco;
+    }
+
+    private void validarClienteAtivo(String keycloakId) {
+        validarIdentidade(keycloakId);
+        Cliente cliente=clienteRepository.findByKeycloakId(keycloakId);
+        if(cliente==null) throw new NotFoundException("Cliente nÃ£o encontrado para a identidade autenticada.");
+        if(!cliente.isAtivo()) throw new jakarta.ws.rs.ForbiddenException("A conta do cliente estÃ¡ inativa.");
     }
 
     private Cidade buscarCidade(Long cidadeId) {

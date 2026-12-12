@@ -15,12 +15,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.model.LivroFisico;
+import br.unitins.tp1.exception.ConflictException;
 import br.unitins.tp1.model.StatusCatalogo;
 import br.unitins.tp1.model.Editora;
 import br.unitins.tp1.repository.HistoricoPrecoLivroRepository;
 import br.unitins.tp1.repository.LivroRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.ws.rs.BadRequestException;
 
 class LivroLifecycleServiceTest {
 
@@ -72,8 +72,8 @@ class LivroLifecycleServiceTest {
         livro.setId(12L);
         when(historicoRepository.existeParaLivro(12L)).thenReturn(true);
 
-        BadRequestException exception = assertThrows(
-                BadRequestException.class,
+        ConflictException exception = assertThrows(
+                ConflictException.class,
                 () -> lifecycleService.excluirFisicamente(livro));
 
         assertEquals(

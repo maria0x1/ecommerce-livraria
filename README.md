@@ -98,11 +98,31 @@ No Keycloak, configure o client da API como resource server e crie as realm role
 Os endpoints de livros físicos/digitais, categorias/editoras administrativas e `/usuarios-admin` exigem `ADMIN`. A busca geral do catálogo e os GETs de estados/cidades são públicos. As rotas `/clientes/me` e `/clientes/me/enderecos` exigem `CLIENTE`. Rotas JAX-RS sem anotação de acesso são negadas por padrão.
 
 A tabela e entidade legadas `usuario_admin` são mantidas nesta etapa para permitir migração assistida; ainda não se deve removê-las. As contas administrativas precisam ser recriadas/testadas no Keycloak e receber `ADMIN` antes de uma migração/remoção futura. Login, sessão, recuperação e alteração de senha ficam exclusivamente nos fluxos do Keycloak; a API não emite tokens nem implementa esses fluxos.
+## Cadastro e gestão de conta do cliente
+
+`POST /cadastro/clientes/simples` cria identidade, atribui `CLIENTE` e cria o perfil local sem CPF; o cliente completa o CPF posteriormente em `PUT /clientes/me`. `POST /cadastro/clientes/completo` exige CPF e aceita uma lista opcional de endereços. Se a atribuição da role ou a gravação local falhar, a API tenta excluir a identidade recém-criada. A senha é enviada ao Keycloak e não é persistida localmente. V3 torna CPF anulável para suportar somente o cadastro simples; perfis completos continuam validados com CPF.
+
+Para login, o frontend deve usar o endpoint OIDC do realm com Authorization Code Flow + PKCE, client público e redirect URIs/origins restritas. O Keycloak emite os tokens; a API valida issuer, assinatura e audience. Atribua `ADMIN` aos administradores e `CLIENTE` aos clientes. A API não emite JWT.
+
+`GET /clientes/me/alterar-senha` redireciona o cliente ativo ao Account Console do Keycloak, onde a troca autenticada exige a senha atual conforme as políticas do realm. `POST /cadastro/clientes/recuperar-senha` sempre retorna mensagem genérica e solicita ao Keycloak `UPDATE_PASSWORD`; a API não armazena token de recuperação nem envia senha. Configure SMTP no realm Keycloak (host, porta, remetente, autenticação/credenciais e TLS conforme o provedor) e teste o envio. A API não precisa de credenciais SMTP.
+
+## Checkout, reservas e pagamento simulado
+
+`POST /pedidos/checkout` recebe itens, endereço de entrega para produtos físicos e forma de pagamento (`PIX`, `CARTAO` ou `BOLETO`). A API calcula os valores pelo catálogo. Pedidos físicos e mistos reservam estoque até `ecommerce.reserva.tempo-minutos` (15 minutos por padrão); pedidos digitais não criam reserva. `POST /pedidos/me/{id}/pagamento` recebe somente `{ "aprovado": true|false }` e simula o resultado. Aprovação consome a reserva; recusa e expiração a liberam. Um job executa a expiração a cada minuto; `POST /admin/reservas-estoque/expirar` permite execução manual por `ADMIN`. Não há integração com gateway nem baixa física no checkout.
+
 ## Database and migrations
 
-`src/main/resources/import.sql` contains local demonstration data, including the development-only ROOT account. Keep real production credentials out of this file and out of source-controlled configuration. Set `DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_JDBC_URL` through the deployment environment. For Swagger testing, point `DB_JDBC_URL` to a disposable development database before starting the app because `%dev` recreates its schema.
+`src/main/resources/db/migration` is the source of truth for database structure. `V1__schema_inicial.sql` creates the current entity schema on an empty PostgreSQL database. Flyway runs at startup in development and production, and Hibernate validates the resulting schema; Hibernate does not create or update production/development tables.
 
-The `%prod` profile applies versioned Flyway migrations and validates the Hibernate schema. Existing non-empty databases are baselined at migration version 1 before the UML alignment migration is applied. Review backups and resolve duplicate CNPJs, null CNPJs, and books without a publisher before rollout; the migration adds a unique CNPJ index and requires each book to reference an editor. Books that have no existing category are linked to an inactive `Sem categoria` migration category. The migration adds ISBN, price, and publication date as nullable for pre-existing books because reliable values cannot be inferred; new API writes validate these fields.
+V1 represents the current entity mappings, including `livro.preco NOT NULL` as declared by `Livro`. It is an initial schema migration, not a historical UML-alignment migration: it does not alter legacy schemas or add a `Sem categoria` row. The development `import.sql` seeds only the two declared categories and demonstration books. No automatic Flyway baseline is configured.
+
+For local development, install PostgreSQL and create a disposable database (for example `ecommerce_db`), then set `DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_JDBC_URL`. Start Quarkus with the `dev` profile. Flyway applies pending migrations first; then `src/main/resources/import.sql` loads demonstration data only in development. The import script is seed data, not a schema migration. To recreate the development database, stop the application and drop/recreate only the explicitly configured disposable database, then restart it. Do not point this procedure at production data.
+
+Tests continue to use in-memory H2 in PostgreSQL compatibility mode, Hibernate `drop-and-create`, no SQL import, and Flyway disabled. These tests validate ORM behavior against H2, not PostgreSQL migration compatibility. Run migrations against a disposable PostgreSQL database before release to validate them against the production engine.
+
+To add a migration, create the next ordered file under `src/main/resources/db/migration` using Flyway naming such as `V2__descricao_da_mudanca.sql`; do not edit a migration already applied in a shared environment. Review the SQL and test it on a disposable PostgreSQL database before deployment. Existing databases that were created outside Flyway need an explicit adoption/baseline plan; this repository does not configure automatic baselining.
+
+Prerequisites: Java 25, Maven (or the Maven Wrapper), and PostgreSQL for development/production. Set `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, and the administrative client variables as described in the Keycloak section, along with database variables. Never put production credentials in `import.sql` or source-controlled configuration.
 
 SQL statement and bind-parameter logging are disabled to avoid writing personal data, tokens, or password hashes to logs.
 

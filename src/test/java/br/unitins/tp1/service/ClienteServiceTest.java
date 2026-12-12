@@ -12,9 +12,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.dto.ClienteDTO;
+import br.unitins.tp1.exception.ConflictException;
 import br.unitins.tp1.model.Cliente;
 import br.unitins.tp1.repository.ClienteRepository;
 import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
 
 class ClienteServiceTest {
 
@@ -49,7 +51,7 @@ class ClienteServiceTest {
         when(repository.findByKeycloakId("different-subject")).thenReturn(null);
         when(repository.findByCpf("52998224725")).thenReturn(new Cliente());
 
-        assertThrows(BadRequestException.class,
+        assertThrows(ConflictException.class,
                 () -> service.create("different-subject", new ClienteDTO("Ana Silva", "529.982.247-25", null)));
         verify(repository, never()).persist(any(Cliente.class));
     }
@@ -73,5 +75,24 @@ class ClienteServiceTest {
         assertThrows(BadRequestException.class,
                 () -> service.create("keycloak-subject", new ClienteDTO("Ana Silva", "111.111.111-11", null)));
         verify(repository, never()).persist(any(Cliente.class));
+    }
+
+    @Test void updatesOnlyTheProfileForAuthenticatedSubject() {
+        Cliente owner=new Cliente();owner.setId(4L);owner.setKeycloakId("subject-a");owner.setNome("Ana");owner.setCpf("52998224725");
+        when(repository.findByKeycloakId("subject-a")).thenReturn(owner);when(repository.findByCpf("52998224725")).thenReturn(owner);
+        var updated=service.atualizarDoTitular("subject-a",new ClienteDTO("Ana Nova","52998224725","123"));
+        assertEquals("Ana Nova",updated.nome());assertEquals("subject-a",owner.getKeycloakId());verify(repository).findByKeycloakId("subject-a");
+    }
+
+    @Test void rejectsCpfOwnedByAnotherClientOnUpdate() {
+        Cliente owner=new Cliente();owner.setId(1L);owner.setAtivo(true);when(repository.findByKeycloakId("subject-a")).thenReturn(owner);
+        Cliente other=new Cliente();other.setId(2L);when(repository.findByCpf("52998224725")).thenReturn(other);
+        assertThrows(ConflictException.class,()->service.atualizarDoTitular("subject-a",new ClienteDTO("Ana","52998224725",null)));
+    }
+
+    @Test void inactiveCustomerCannotEditOwnProfile() {
+        Cliente owner=new Cliente();owner.setId(1L);owner.setAtivo(false);when(repository.findByKeycloakId("subject-a")).thenReturn(owner);
+        assertThrows(ForbiddenException.class,()->service.atualizarDoTitular("subject-a",new ClienteDTO("Ana","52998224725",null)));
+        verify(repository,never()).persist(any(Cliente.class));
     }
 }

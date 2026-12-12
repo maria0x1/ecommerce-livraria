@@ -18,6 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Estados")
 @Produces(MediaType.APPLICATION_JSON)
 public class EstadoResource {
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(EstadoResource.class);
 
     @Inject
     EstadoService estadoService;
@@ -26,6 +27,7 @@ public class EstadoResource {
     @PermitAll
     @Operation(summary = "Listar estados")
     public List<EstadoResponseDTO> findAll() {
+        LOG.debug("Consulta pública de estados.");
         return estadoService.findAll();
     }
 
@@ -34,6 +36,7 @@ public class EstadoResource {
     @Path("/{id}")
     @Operation(summary = "Consultar estado")
     public EstadoResponseDTO findById(@PathParam("id") Long id) {
+        LOG.debugf("Consulta pública de estado id=%s.", id);
         return estadoService.findById(id);
     }
 }

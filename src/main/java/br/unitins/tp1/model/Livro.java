@@ -44,6 +44,7 @@ public abstract class Livro extends DefaultEntity {
     @OneToMany(mappedBy = "livro", cascade = jakarta.persistence.CascadeType.PERSIST)
     private List<HistoricoPrecoLivro> historicoPrecos = new ArrayList<>();
 
+    @Column(name = "data_publicacao")
     private LocalDate dataPublicacao;
 
     @ManyToOne(optional = false)

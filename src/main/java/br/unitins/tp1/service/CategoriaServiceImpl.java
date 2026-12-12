@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.unitins.tp1.dto.CategoriaDTO;
 import br.unitins.tp1.dto.CategoriaResponseDTO;
+import br.unitins.tp1.exception.ConflictException;
 import br.unitins.tp1.model.Categoria;
 import br.unitins.tp1.repository.CategoriaRepository;
 import br.unitins.tp1.repository.LivroRepository;
@@ -59,7 +60,7 @@ public class CategoriaServiceImpl implements CategoriaService {
             throw new NotFoundException();
         }
         if (livroRepository.count("categorias.id", id) > 0) {
-            throw new BadRequestException("A categoria está associada a um ou mais livros.");
+            throw new ConflictException("A categoria está associada a um ou mais livros.");
         }
         if (!categoriaRepository.deleteById(id)) {
             throw new NotFoundException();

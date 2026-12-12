@@ -16,17 +16,24 @@ import br.unitins.tp1.dto.BaixaEstoqueDTO;
 import br.unitins.tp1.dto.DescontoDTO;
 import br.unitins.tp1.dto.EditoraDTO;
 import br.unitins.tp1.dto.EditoraResponseDTO;
+import br.unitins.tp1.dto.EnderecoDTO;
+import br.unitins.tp1.dto.EnderecoResponseDTO;
 import br.unitins.tp1.dto.LivroDigitalDTO;
 import br.unitins.tp1.dto.LivroDigitalResponseDTO;
 import br.unitins.tp1.dto.LivroFisicoDTO;
 import br.unitins.tp1.dto.LivroFisicoResponseDTO;
-import br.unitins.tp1.dto.LivroResponseDTO;
+import br.unitins.tp1.dto.LivroResumoResponseDTO;
 import br.unitins.tp1.service.CategoriaService;
 import br.unitins.tp1.service.EditoraService;
+import br.unitins.tp1.service.EnderecoService;
+import br.unitins.tp1.service.ClienteService;
+import br.unitins.tp1.service.UsuarioAutenticadoService;
+import br.unitins.tp1.service.ResultadoCriacaoCliente;
 import br.unitins.tp1.service.LivroDigitalService;
 import br.unitins.tp1.service.LivroFisicoService;
 import br.unitins.tp1.service.LivroService;
 import br.unitins.tp1.service.UsuarioAdminService;
+import br.unitins.tp1.model.Cliente;
 import jakarta.ws.rs.core.Response;
 
 import static org.mockito.Mockito.mock;
@@ -38,7 +45,7 @@ class ResourceTest {
         LivroService service = mock(LivroService.class);
         LivroResource resource = new LivroResource();
         resource.livroService = service;
-        List<LivroResponseDTO> livros = List.of();
+        List<LivroResumoResponseDTO> livros = List.of();
         when(service.findAll()).thenReturn(livros);
 
         assertSame(livros, resource.listarTudo());
@@ -170,6 +177,57 @@ class ResourceTest {
         org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).update(
                 org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any());
         org.mockito.Mockito.verify(service, org.mockito.Mockito.never()).delete(1L);
+    }
+
+    @Test
+    void enderecoResourceProvidesOwnerScopedCrudAndExpectedCreationDeletionStatuses() {
+        EnderecoService service = mock(EnderecoService.class);
+        UsuarioAutenticadoService authenticated = mock(UsuarioAutenticadoService.class);
+        Cliente owner = new Cliente(); owner.setKeycloakId("authenticated-sub");
+        when(authenticated.getClienteAutenticado()).thenReturn(owner);
+        EnderecoResource resource = new EnderecoResource();
+        resource.enderecoService = service; resource.usuarioAutenticadoService = authenticated;
+        EnderecoDTO dto = new EnderecoDTO("77000000", "Rua A", "1", null, "Centro", br.unitins.tp1.model.TipoEndereco.CASA, 7L);
+        EnderecoResponseDTO response = new EnderecoResponseDTO(44L, "77000000", "Rua A", "1", null,
+                "Centro", br.unitins.tp1.model.TipoEndereco.CASA, 7L, "Palmas", "Tocantins", "TO");
+        when(service.create("authenticated-sub", dto)).thenReturn(response);
+        when(service.buscarDoTitular("authenticated-sub", 44L)).thenReturn(response);
+        when(service.updateDoTitular("authenticated-sub", 44L, dto)).thenReturn(response);
+        when(service.listarDoTitular("authenticated-sub")).thenReturn(List.of(response));
+
+        assertEquals(201, resource.cadastrar(dto).getStatus());
+        assertEquals(1, resource.listar().size());
+        assertEquals(response, resource.buscar(44L));
+        assertEquals(response, resource.atualizar(44L, dto));
+        assertEquals(204, resource.excluir(44L).getStatus());
+        verify(service).excluirDoTitular("authenticated-sub", 44L);
+    }
+
+    @Test
+    void clientProfileCreateUses201ForNewAnd200ForExistingIdentity() {
+        ClienteService service = mock(ClienteService.class);
+        UsuarioAutenticadoService authenticated = mock(UsuarioAutenticadoService.class);
+        ClienteResource resource = new ClienteResource();
+        resource.clienteService = service; resource.usuarioAutenticadoService = authenticated;
+        when(authenticated.getSubject()).thenReturn("sub");
+        var dto = new br.unitins.tp1.dto.ClienteDTO("Ana", "52998224725", null);
+        var created = new br.unitins.tp1.dto.ClienteResponseDTO(1L, "Ana", "52998224725", null, true);
+        when(service.createComResultado("sub", dto)).thenReturn(new ResultadoCriacaoCliente(created, true));
+        assertEquals(201, resource.cadastrar(dto).getStatus());
+        when(service.createComResultado("sub", dto)).thenReturn(new ResultadoCriacaoCliente(created, false));
+        assertEquals(200, resource.cadastrar(dto).getStatus());
+    }
+
+    @Test
+    void wishlistItemCreationReturns201AndDeletesReturn204() {
+        br.unitins.tp1.service.ListaDesejosService service = mock(br.unitins.tp1.service.ListaDesejosService.class);
+        ListaDesejosResource resource = new ListaDesejosResource();
+        resource.service = service;
+        var response = new br.unitins.tp1.dto.ListaDesejosResponseDTO(3L, java.time.LocalDateTime.now(), List.of());
+        when(service.adicionar(8L)).thenReturn(response);
+        assertEquals(201, resource.adicionar(new br.unitins.tp1.dto.AdicionarLivroListaDesejosDTO(8L)).getStatus());
+        assertEquals(204, resource.remover(8L).getStatus());
+        assertEquals(204, resource.limpar().getStatus());
     }
 
 }

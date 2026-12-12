@@ -33,6 +33,8 @@ import jakarta.annotation.security.RolesAllowed;
 @Consumes(MediaType.APPLICATION_JSON)
 public class LivroDigitalResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(LivroDigitalResource.class);
+
     @Inject
     LivroDigitalService livroDigitalService;
 
@@ -41,6 +43,7 @@ public class LivroDigitalResource {
     @APIResponse(responseCode = "200", description = "Livros digitais",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = LivroDigitalResponseDTO.class)))
     public List<LivroDigitalResponseDTO> listarTodos() {
+        LOG.debug("Consulta administrativa de livros digitais.");
         return livroDigitalService.findAll();
     }
 
@@ -49,6 +52,7 @@ public class LivroDigitalResource {
     @APIResponse(responseCode = "201", description = "Livro digital criado",
             content = @Content(schema = @Schema(implementation = LivroDigitalResponseDTO.class)))
     public Response inserir(@Valid LivroDigitalDTO dto) {
+        LOG.info("Solicitada criação de livro digital.");
         return Response.status(Status.CREATED).entity(livroDigitalService.create(dto)).build();
     }
 
@@ -56,6 +60,7 @@ public class LivroDigitalResource {
     @Path("/{id}")
     @Operation(summary = "Consultar livro digital")
     public LivroDigitalResponseDTO buscarPorId(@PathParam("id") Long id) {
+        LOG.debugf("Consulta administrativa de livro digital id=%s.", id);
         return livroDigitalService.findById(id);
     }
 
@@ -65,6 +70,7 @@ public class LivroDigitalResource {
     public LivroDigitalResponseDTO atualizar(
             @PathParam("id") Long id,
             @Valid LivroDigitalDTO dto) {
+        LOG.infof("Atualização administrativa de livro digital id=%s.", id);
         return livroDigitalService.update(id, dto);
     }
 
@@ -74,6 +80,7 @@ public class LivroDigitalResource {
     public LivroDigitalResponseDTO aplicarDesconto(
             @PathParam("id") Long id,
             @Valid DescontoDTO dto) {
+        LOG.infof("Aplicação de desconto ao livro digital id=%s.", id);
         return livroDigitalService.aplicarDesconto(id, dto.percentual());
     }
 
@@ -81,6 +88,7 @@ public class LivroDigitalResource {
     @Path("/{id}/publicar")
     @Operation(summary = "Publicar livro digital no catálogo")
     public LivroDigitalResponseDTO publicar(@PathParam("id") Long id) {
+        LOG.infof("Publicação de livro digital id=%s.", id);
         return livroDigitalService.publicar(id);
     }
 
@@ -88,6 +96,7 @@ public class LivroDigitalResource {
     @Path("/{id}/inativar")
     @Operation(summary = "Inativar livro digital")
     public LivroDigitalResponseDTO inativar(@PathParam("id") Long id) {
+        LOG.infof("Inativação de livro digital id=%s.", id);
         return livroDigitalService.inativar(id);
     }
 
@@ -96,6 +105,7 @@ public class LivroDigitalResource {
     @Operation(summary = "Remover livro digital")
     @APIResponse(responseCode = "204", description = "Livro digital removido")
     public Response excluir(@PathParam("id") Long id) {
+        LOG.infof("Solicitada exclusão administrativa de livro digital id=%s.", id);
         livroDigitalService.delete(id);
         return Response.status(Status.NO_CONTENT).build();
     }

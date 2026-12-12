@@ -33,6 +33,8 @@ import jakarta.annotation.security.RolesAllowed;
 @Consumes(MediaType.APPLICATION_JSON)
 public class CategoriaResource {
 
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(CategoriaResource.class);
+
     @Inject
     CategoriaService categoriaService;
 
@@ -42,6 +44,7 @@ public class CategoriaResource {
     @APIResponse(responseCode = "201", description = "Categoria criada",
             content = @Content(schema = @Schema(implementation = CategoriaResponseDTO.class)))
     public Response create(@Valid CategoriaDTO dto) {
+        LOG.info("Solicitada criação de categoria.");
         CategoriaResponseDTO categoria = categoriaService.create(dto);
         return Response.status(Status.CREATED).entity(categoria).build();
     }
@@ -52,6 +55,7 @@ public class CategoriaResource {
     @APIResponse(responseCode = "200", description = "Categorias",
             content = @Content(schema = @Schema(type = SchemaType.ARRAY, implementation = CategoriaResponseDTO.class)))
     public Response findAll() {
+        LOG.debug("Consulta pública de categorias.");
         List<CategoriaResponseDTO> categorias = categoriaService.findAll();
         return Response.ok(categorias).build();
     }
@@ -63,6 +67,7 @@ public class CategoriaResource {
     @APIResponse(responseCode = "200", description = "Categoria encontrada",
             content = @Content(schema = @Schema(implementation = CategoriaResponseDTO.class)))
     public Response findById(@PathParam("id") Long id) {
+        LOG.debugf("Consulta pública de categoria id=%s.", id);
         return Response.ok(categoriaService.findById(id)).build();
     }
 
@@ -73,6 +78,7 @@ public class CategoriaResource {
     @APIResponse(responseCode = "200", description = "Categoria atualizada",
             content = @Content(schema = @Schema(implementation = CategoriaResponseDTO.class)))
     public Response update(@PathParam("id") Long id, @Valid CategoriaDTO dto) {
+        LOG.infof("Atualização administrativa de categoria id=%s.", id);
         return Response.ok(categoriaService.update(id, dto)).build();
     }
 
@@ -82,6 +88,7 @@ public class CategoriaResource {
     @Operation(summary = "Remover categoria")
     @APIResponse(responseCode = "204", description = "Categoria removida")
     public Response delete(@PathParam("id") Long id) {
+        LOG.infof("Solicitada exclusão administrativa de categoria id=%s.", id);
         categoriaService.delete(id);
         return Response.status(Status.NO_CONTENT).build();
     }

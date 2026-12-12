@@ -15,15 +15,16 @@ import jakarta.persistence.Table;
 @Table(name = "usuario_admin")
 public class UsuarioAdmin extends DefaultEntity {
 
+    @Column(name = "nome_completo")
     private String nomeCompleto;
 
     @Column(nullable = false, unique = true)
     private String login;
 
-    @Column(nullable = false)
+    @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 
-    @Column(nullable = false)
+    @Column(name = "data_criacao", nullable = false)
     private LocalDateTime dataCriacao;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
