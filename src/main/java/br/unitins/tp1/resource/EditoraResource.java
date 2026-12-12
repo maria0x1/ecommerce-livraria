@@ -28,7 +28,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 
 @Path("/editoras")
-@Tag(name = "Editoras")
+@Tag(name = "Editoras", description = "Listar e consultar são operações públicas. Criar, atualizar e remover exigem a role ADMIN.")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class EditoraResource {

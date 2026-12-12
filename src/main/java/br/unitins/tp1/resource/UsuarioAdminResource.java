@@ -27,7 +27,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 @Path("/usuarios-admin")
 @RolesAllowed("ADMIN")
-@Tag(name = "Usuários administrativos")
+@Tag(name = "Usuários administrativos", description = "Todas as operações exigem a role ADMIN.")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class UsuarioAdminResource {

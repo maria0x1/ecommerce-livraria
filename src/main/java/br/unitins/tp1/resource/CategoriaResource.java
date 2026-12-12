@@ -28,7 +28,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 
 @Path("/categorias")
-@Tag(name = "Categorias")
+@Tag(name = "Categorias", description = "Listar e consultar são operações públicas. Criar, atualizar e remover exigem a role ADMIN.")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CategoriaResource {

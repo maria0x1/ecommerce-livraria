@@ -29,7 +29,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 @Path("/livros/fisicos")
 @RolesAllowed("ADMIN")
-@Tag(name = "Livros físicos")
+@Tag(name = "Livros físicos", description = "Todas as operações exigem a role ADMIN.")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class LivroFisicoResource {

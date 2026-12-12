@@ -8,8 +8,10 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/pedidos") @RolesAllowed("CLIENTE") @Consumes(MediaType.APPLICATION_JSON) @Produces(MediaType.APPLICATION_JSON)
+@Tag(name = "Pedidos", description = "Todas as operações exigem a role CLIENTE.")
 public class PedidoResource{
  private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(PedidoResource.class);
  @Inject PedidoService service;

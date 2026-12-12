@@ -7,7 +7,9 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import java.util.Map;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Path("/admin/reservas-estoque") @RolesAllowed("ADMIN") @Produces(MediaType.APPLICATION_JSON)
+@Tag(name = "Reservas de estoque (admin)", description = "Todas as operações exigem a role ADMIN.")
 public class ReservaEstoqueAdminResource {
  private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(ReservaEstoqueAdminResource.class);
  @Inject ReservaEstoqueService service;
