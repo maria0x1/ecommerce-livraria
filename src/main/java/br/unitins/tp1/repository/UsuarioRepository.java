@@ -10,4 +10,9 @@ public class UsuarioRepository implements PanacheRepository<Usuario> {
         if (email == null || email.isBlank()) return null;
         return find("lower(email)", email.trim().toLowerCase()).firstResult();
     }
+
+    public Usuario findByTokenRecuperacaoHash(String tokenHash) {
+        if (tokenHash == null || tokenHash.isBlank()) return null;
+        return find("tokenRecuperacaoHash", tokenHash).firstResult();
+    }
 }
