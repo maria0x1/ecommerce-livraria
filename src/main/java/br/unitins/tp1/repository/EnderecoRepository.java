@@ -8,12 +8,12 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class EnderecoRepository implements PanacheRepository<Endereco> {
-    public List<Endereco> findByKeycloakId(String keycloakId) {
-        return find("cliente.keycloakId", keycloakId).list();
+    public List<Endereco> findByUsuarioId(Long usuarioId) {
+        return find("cliente.usuario.id", usuarioId).list();
     }
 
-    public Endereco findByIdAndKeycloakId(Long enderecoId, String keycloakId) {
-        return find("id = ?1 and cliente.keycloakId = ?2", enderecoId, keycloakId).firstResult();
+    public Endereco findByIdAndUsuarioId(Long enderecoId, Long usuarioId) {
+        return find("id = ?1 and cliente.usuario.id = ?2", enderecoId, usuarioId).firstResult();
     }
 
     public long countByCidade(Long cidadeId) {
