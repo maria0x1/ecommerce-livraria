@@ -31,7 +31,11 @@ class CadastroClienteServiceTest {
 
     @Test void createsSimpleAccountWithoutCpf() {
         service.simples(new CadastroSimplesDTO("Ana","ana@example.test","fictitious-pass",null));
-        verify(usuarios).persist(argThat(u -> "ana@example.test".equals(u.getEmail()) && "hash-seguro".equals(u.getSenhaHash()) && u.getPapel().name().equals("CLIENTE")));
+        org.mockito.ArgumentCaptor<Usuario> captor = org.mockito.ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarios).persist((Usuario) captor.capture());
+        assertEquals("ana@example.test", captor.getValue().getEmail());
+        assertEquals("hash-seguro", captor.getValue().getSenhaHash());
+        assertEquals("CLIENTE", captor.getValue().getPapel().name());
         verify(clientes).createBasico("9","Ana"); verify(em).flush();
     }
     @Test void simpleAccountCanIncludeCpf() {
