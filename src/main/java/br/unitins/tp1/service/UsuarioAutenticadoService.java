@@ -4,8 +4,6 @@ import br.unitins.tp1.model.Cliente;
 import br.unitins.tp1.model.Usuario;
 import br.unitins.tp1.repository.ClienteRepository;
 import br.unitins.tp1.repository.UsuarioRepository;
-import io.smallrye.jwt.auth.principal.JWTParser;
-import io.smallrye.jwt.auth.principal.ParseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
