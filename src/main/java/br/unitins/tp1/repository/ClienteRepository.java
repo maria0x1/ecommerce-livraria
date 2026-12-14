@@ -6,8 +6,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class ClienteRepository implements PanacheRepository<Cliente> {
-    public Cliente findByKeycloakId(String keycloakId) {
-        return find("keycloakId", keycloakId).firstResult();
+    public Cliente findByUsuarioId(Long usuarioId) {
+        return find("usuario.id", usuarioId).firstResult();
     }
 
     public Cliente findByCpf(String cpf) {
