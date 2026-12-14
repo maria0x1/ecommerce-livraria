@@ -35,6 +35,9 @@ public class UsuarioAutenticadoService {
         Usuario usuario = usuarioRepository.findById(id);
         if (usuario == null) throw new NotAuthorizedException("A conta autenticada não foi encontrada.");
         if (!usuario.isAtivo()) throw new ForbiddenException("A conta está inativa.");
+        if (jwt.getGroups() == null || !jwt.getGroups().contains(usuario.getPapel().name())) {
+            throw new ForbiddenException("O papel da conta não corresponde às permissões do token.");
+        }
         return usuario;
     }
 
