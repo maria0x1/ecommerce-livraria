@@ -1,0 +1,240 @@
+@startuml
+title E-commerce de Livraria - Modelo Conceitual
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty methods
+hide circle
+
+package "Identidade e Clientes" {
+
+  class Usuario {
+    - id: Long
+    - email: String
+    - senhaHash: String
+    - papel: PapelUsuario
+    - ativo: Boolean
+    - tokenRecuperacaoHash: String
+    - tokenRecuperacaoExpiraEm: LocalDateTime
+    - criadoEm: LocalDateTime
+  }
+
+  class Cliente {
+    - id: Long
+    - nome: String
+    - cpf: String
+    - telefone: String
+  }
+
+  class Endereco {
+    - id: Long
+    - cep: String
+    - logradouro: String
+    - numero: String
+    - complemento: String
+    - bairro: String
+    - tipo: TipoEndereco
+  }
+
+  class Cidade {
+    - id: Long
+    - nome: String
+  }
+
+  class Estado {
+    - id: Long
+    - nome: String
+    - sigla: String
+  }
+
+  enum PapelUsuario {
+    ADMIN
+    CLIENTE
+  }
+
+  enum TipoEndereco {
+    CASA
+    TRABALHO
+    OUTRO
+  }
+}
+
+package "Catálogo" {
+
+  abstract class Livro {
+    - id: Long
+    - titulo: String
+    - autor: String
+    - isbn: String
+    - preco: BigDecimal
+    - dataPublicacao: LocalDate
+    - statusCatalogo: StatusCatalogo
+  }
+
+  class LivroFisico {
+    - pesoKg: BigDecimal
+    - quantidadeEstoque: Integer
+    - quantidadeReservada: Integer
+    - tipoCapa: String
+  }
+
+  class LivroDigital {
+    - formatoArquivo: String
+    - tamanhoMb: BigDecimal
+    - licencaDrm: String
+  }
+
+  class Editora {
+    - id: Long
+    - nome: String
+    - cnpj: String
+  }
+
+  class Categoria {
+    - id: Long
+    - nome: String
+    - descricao: String
+    - ativo: Boolean
+  }
+
+  enum StatusCatalogo {
+    RASCUNHO
+    PUBLICADO
+    INATIVO
+  }
+}
+
+package "Lista de Desejos" {
+
+  class ListaDesejos {
+    - id: Long
+    - dataCriacao: LocalDateTime
+  }
+
+  class ItemListaDesejos {
+    - id: Long
+    - dataAdicao: LocalDateTime
+  }
+}
+
+package "Compras" {
+
+  class Pedido {
+    - id: Long
+    - numero: String
+    - dataPedido: LocalDateTime
+    - valorTotal: BigDecimal
+    - status: StatusPedido
+  }
+
+  class ItemPedido {
+    - id: Long
+    - quantidade: Integer
+    - precoUnitario: BigDecimal
+    - subtotal: BigDecimal
+    - tituloLivro: String
+    - isbnLivro: String
+  }
+
+  class EnderecoEntregaSnapshot <<Embeddable>> {
+    - cep: String
+    - logradouro: String
+    - numero: String
+    - complemento: String
+    - bairro: String
+    - cidade: String
+    - estado: String
+    - siglaEstado: String
+  }
+
+  class Pagamento {
+    - id: Long
+    - valor: BigDecimal
+    - dataCriacao: LocalDateTime
+    - dataProcessamento: LocalDateTime
+    - formaPagamento: FormaPagamento
+    - status: StatusPagamento
+  }
+
+  enum StatusPedido {
+    ABERTO
+    AGUARDANDO_PAGAMENTO
+    PAGO
+    CANCELADO
+    EXPIRADO
+  }
+
+  enum StatusPagamento {
+    PENDENTE
+    APROVADO
+    RECUSADO
+    ESTORNADO
+  }
+
+  enum FormaPagamento {
+    PIX
+    CARTAO
+    BOLETO
+  }
+}
+
+' Relacionamentos entre entidades
+Usuario "1" -- "0..1" Cliente
+Cliente "1" -- "0..*" Endereco
+Estado "1" -- "0..*" Cidade
+Cidade "1" -- "0..*" Endereco
+
+' Herança entre os tipos de livro
+Livro <|-- LivroFisico
+Livro <|-- LivroDigital
+
+Editora "1" -- "0..*" Livro
+Livro "0..*" -- "0..*" Categoria
+
+Cliente "1" -- "0..1" ListaDesejos
+ListaDesejos "1" *-- "0..*" ItemListaDesejos
+ItemListaDesejos "0..*" -- "1" Livro
+
+Cliente "1" -- "0..*" Pedido
+Pedido "1" *-- "1..*" ItemPedido
+ItemPedido "0..*" -- "1" Livro
+Pedido "1" *-- "1" Pagamento
+Pedido "1" *-- "0..1" EnderecoEntregaSnapshot
+
+note right of Usuario
+  A identidade é local.
+  O email identifica a conta.
+  A senha é armazenada
+  somente como hash.
+  O JWT utiliza o id no sub
+  e o papel como autorização.
+  O token de recuperação é
+  armazenado somente como hash
+  e possui prazo de validade.
+end note
+
+note right of Cliente
+  Perfil comercial vinculado
+  a uma conta de acesso.
+  Somente usuários CLIENTE
+  possuem este perfil.
+end note
+
+note right of ItemPedido
+  Preço, título e ISBN são
+  snapshots comerciais.
+  Não atualizar após a compra.
+end note
+
+note right of Pedido
+  O endereço é copiado no
+  momento do checkout.
+  Pedidos somente digitais
+  não exigem endereço.
+end note
+
+note bottom of ItemListaDesejos
+  UNIQUE(lista_desejos_id, livro_id)
+end note
+
+@enduml
