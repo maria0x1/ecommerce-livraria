@@ -183,14 +183,13 @@ class ResourceTest {
     void enderecoResourceProvidesOwnerScopedCrudAndExpectedCreationDeletionStatuses() {
         EnderecoService service = mock(EnderecoService.class);
         UsuarioAutenticadoService authenticated = mock(UsuarioAutenticadoService.class);
-        Cliente owner = new Cliente(); owner.setKeycloakId("authenticated-sub");
-        when(authenticated.getClienteAutenticado()).thenReturn(owner);
+        when(authenticated.getSubject()).thenReturn("1");
         EnderecoResource resource = new EnderecoResource();
         resource.enderecoService = service; resource.usuarioAutenticadoService = authenticated;
         EnderecoDTO dto = new EnderecoDTO("77000000", "Rua A", "1", null, "Centro", br.unitins.tp1.model.TipoEndereco.CASA, 7L);
         EnderecoResponseDTO response = new EnderecoResponseDTO(44L, "77000000", "Rua A", "1", null,
                 "Centro", br.unitins.tp1.model.TipoEndereco.CASA, 7L, "Palmas", "Tocantins", "TO");
-        when(service.create("authenticated-sub", dto)).thenReturn(response);
+        when(service.create("1", dto)).thenReturn(response);
         when(service.buscarDoTitular("authenticated-sub", 44L)).thenReturn(response);
         when(service.updateDoTitular("authenticated-sub", 44L, dto)).thenReturn(response);
         when(service.listarDoTitular("authenticated-sub")).thenReturn(List.of(response));
@@ -209,10 +208,10 @@ class ResourceTest {
         UsuarioAutenticadoService authenticated = mock(UsuarioAutenticadoService.class);
         ClienteResource resource = new ClienteResource();
         resource.clienteService = service; resource.usuarioAutenticadoService = authenticated;
-        when(authenticated.getSubject()).thenReturn("sub");
+        when(authenticated.getSubject()).thenReturn("1");
         var dto = new br.unitins.tp1.dto.ClienteDTO("Ana", "52998224725", null);
         var created = new br.unitins.tp1.dto.ClienteResponseDTO(1L, "Ana", "52998224725", null, true);
-        when(service.createComResultado("sub", dto)).thenReturn(new ResultadoCriacaoCliente(created, true));
+        when(service.createComResultado("1", dto)).thenReturn(new ResultadoCriacaoCliente(created, true));
         assertEquals(201, resource.cadastrar(dto).getStatus());
         when(service.createComResultado("sub", dto)).thenReturn(new ResultadoCriacaoCliente(created, false));
         assertEquals(200, resource.cadastrar(dto).getStatus());
