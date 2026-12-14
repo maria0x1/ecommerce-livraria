@@ -7,7 +7,6 @@ hide empty methods
 hide circle
 
 package "Identidade e Clientes" {
-
   class Usuario {
     - id: Long
     - email: String
@@ -60,7 +59,6 @@ package "Identidade e Clientes" {
 }
 
 package "Catálogo" {
-
   abstract class Livro {
     - id: Long
     - titulo: String
@@ -72,7 +70,7 @@ package "Catálogo" {
   }
 
   class LivroFisico {
-    - pesoKg: BigDecimal
+    - pesoKg: Double
     - quantidadeEstoque: Integer
     - quantidadeReservada: Integer
     - tipoCapa: String
@@ -80,7 +78,7 @@ package "Catálogo" {
 
   class LivroDigital {
     - formatoArquivo: String
-    - tamanhoMb: BigDecimal
+    - tamanhoMb: Double
     - licencaDrm: String
   }
 
@@ -105,7 +103,6 @@ package "Catálogo" {
 }
 
 package "Lista de Desejos" {
-
   class ListaDesejos {
     - id: Long
     - dataCriacao: LocalDateTime
@@ -117,8 +114,7 @@ package "Lista de Desejos" {
   }
 }
 
-package "Compras" {
-
+package "Compras e Estoque" {
   class Pedido {
     - id: Long
     - numero: String
@@ -142,6 +138,7 @@ package "Compras" {
     - numero: String
     - complemento: String
     - bairro: String
+    - tipo: String
     - cidade: String
     - estado: String
     - siglaEstado: String
@@ -149,17 +146,30 @@ package "Compras" {
 
   class Pagamento {
     - id: Long
-    - valor: BigDecimal
     - dataCriacao: LocalDateTime
     - dataProcessamento: LocalDateTime
+    - valor: BigDecimal
     - formaPagamento: FormaPagamento
     - status: StatusPagamento
+  }
+
+  class ReservaEstoque {
+    - id: Long
+    - dataReserva: LocalDateTime
+    - dataExpiracao: LocalDateTime
+    - status: StatusReserva
+  }
+
+  class ItemReservaEstoque {
+    - id: Long
+    - quantidade: Integer
   }
 
   enum StatusPedido {
     ABERTO
     AGUARDANDO_PAGAMENTO
     PAGO
+    PAGAMENTO_RECUSADO
     CANCELADO
     EXPIRADO
   }
@@ -176,18 +186,24 @@ package "Compras" {
     CARTAO
     BOLETO
   }
+
+  enum StatusReserva {
+    ATIVA
+    CONSUMIDA
+    LIBERADA
+    EXPIRADA
+  }
 }
 
-' Relacionamentos entre entidades
+' Associações entre as entidades
 Usuario "1" -- "0..1" Cliente
 Cliente "1" -- "0..*" Endereco
 Estado "1" -- "0..*" Cidade
 Cidade "1" -- "0..*" Endereco
 
-' Herança entre os tipos de livro
+' Herança dos tipos de livro
 Livro <|-- LivroFisico
 Livro <|-- LivroDigital
-
 Editora "1" -- "0..*" Livro
 Livro "0..*" -- "0..*" Categoria
 
@@ -198,7 +214,10 @@ ItemListaDesejos "0..*" -- "1" Livro
 Cliente "1" -- "0..*" Pedido
 Pedido "1" *-- "1..*" ItemPedido
 ItemPedido "0..*" -- "1" Livro
-Pedido "1" *-- "1" Pagamento
+Pedido "1" -- "1" Pagamento
+Pedido "1" -- "0..1" ReservaEstoque
+ReservaEstoque "1" *-- "1..*" ItemReservaEstoque
+ItemReservaEstoque "0..*" -- "1" LivroFisico
 Pedido "1" *-- "0..1" EnderecoEntregaSnapshot
 
 note right of Usuario
@@ -231,6 +250,8 @@ note right of Pedido
   momento do checkout.
   Pedidos somente digitais
   não exigem endereço.
+  A reserva só existe quando
+  o pedido contém livro físico.
 end note
 
 note bottom of ItemListaDesejos
