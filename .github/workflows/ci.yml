@@ -22,4 +22,4 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Executar testes
-        run: ./mvnw -B clean test
+        run: bash ./mvnw -B clean test
