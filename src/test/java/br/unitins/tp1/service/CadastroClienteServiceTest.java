@@ -36,7 +36,7 @@ class CadastroClienteServiceTest {
         assertEquals("ana@example.test", captor.getValue().getEmail());
         assertEquals("hash-seguro", captor.getValue().getSenhaHash());
         assertEquals("CLIENTE", captor.getValue().getPapel().name());
-        verify(clientes).createBasico("9","Ana"); verify(em).flush();
+        verify(clientes).createBasico("9","Ana"); verify(em,times(2)).flush();
     }
     @Test void simpleAccountCanIncludeCpf() {
         service.simples(new CadastroSimplesDTO("Ana","ana@example.test","fictitious-pass","52998224725"));
