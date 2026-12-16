@@ -43,3 +43,6 @@ nb-configuration.xml
 /.quarkus/cli/plugins/
 # TLS Certificates
 .certs/
+
+# Chave privada JWT de desenvolvimento (nunca versionar)
+src/main/resources/privateKey.pem

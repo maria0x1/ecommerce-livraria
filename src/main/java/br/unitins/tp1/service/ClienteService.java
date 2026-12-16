@@ -3,12 +3,12 @@ package br.unitins.tp1.service;
 import br.unitins.tp1.dto.ClienteDTO;
 import br.unitins.tp1.dto.ClienteResponseDTO;
 
-/** Domain operations; keycloakId must come from a trusted authentication layer. */
+/** As operações de titular recebem o ID local do usuário autenticado. */
 public interface ClienteService {
-    ClienteResponseDTO create(String keycloakId, ClienteDTO dto);
-    ResultadoCriacaoCliente createComResultado(String keycloakId, ClienteDTO dto);
-    ClienteResponseDTO createBasico(String keycloakId, String nome);
-    ClienteResponseDTO atualizarDoTitular(String keycloakId, ClienteDTO dto);
-    ClienteResponseDTO buscarDoTitular(String keycloakId);
-    void desativarDoTitular(String keycloakId);
+    ClienteResponseDTO create(String usuarioId, ClienteDTO dto);
+    ResultadoCriacaoCliente createComResultado(String usuarioId, ClienteDTO dto);
+    ClienteResponseDTO createBasico(String usuarioId, String nome);
+    ClienteResponseDTO atualizarDoTitular(String usuarioId, ClienteDTO dto);
+    ClienteResponseDTO buscarDoTitular(String usuarioId);
+    void desativarDoTitular(String usuarioId);
 }

@@ -1,0 +1,25 @@
+name: Testes da API
+
+on:
+  push:
+    branches:
+      - estabilizacao-jwt
+  pull_request:
+    branches:
+      - main
+      - estabilizacao-jwt
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v5
+      - name: Configurar Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Executar testes
+        run: bash ./mvnw -B clean test

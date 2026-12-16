@@ -29,6 +29,7 @@ public class PedidoServiceImpl implements PedidoService {
  @Override @Transactional public PedidoDetalheResponseDTO checkout(CheckoutPedidoDTO dto){
   if(dto==null||dto.itens()==null||dto.itens().isEmpty())throw new BadRequestException("O pedido deve conter itens.");
   Cliente cliente=usuario.getClienteAutenticado();
+  Long usuarioId=cliente.getUsuario().getId();
   var ids=new HashSet<Long>(); Map<Long,Livro> livrosDoPedido=new HashMap<>(); boolean exigeEndereco=false; BigDecimal total=BigDecimal.ZERO;
   for(CheckoutItemDTO input:dto.itens()){
    if(input==null||input.livroId()==null||input.livroId()<=0||input.quantidade()==null||input.quantidade()<=0)throw new BadRequestException("Item ou quantidade inválida.");
@@ -46,8 +47,8 @@ public class PedidoServiceImpl implements PedidoService {
    if(livro instanceof LivroFisico fisico){if(fisico.getQuantidadeDisponivel()<input.quantidade())throw new BadRequestException("Estoque insuficiente.");quantidadesFisicas.put(fisico,input.quantidade());}
   }
   Endereco endereco=null;
-  if(exigeEndereco){if(dto.enderecoEntregaId()==null)throw new BadRequestException("Endereço de entrega obrigatório para produtos físicos.");endereco=enderecos.findByIdAndKeycloakId(dto.enderecoEntregaId(),cliente.getKeycloakId());if(endereco==null)throw new NotFoundException("Endereço de entrega não encontrado.");}
-  else if(dto.enderecoEntregaId()!=null){endereco=enderecos.findByIdAndKeycloakId(dto.enderecoEntregaId(),cliente.getKeycloakId());if(endereco==null)throw new NotFoundException("Endereço de entrega não encontrado.");}
+  if(exigeEndereco){if(dto.enderecoEntregaId()==null)throw new BadRequestException("Endereço de entrega obrigatório para produtos físicos.");endereco=enderecos.findByIdAndUsuarioId(dto.enderecoEntregaId(),usuarioId);if(endereco==null)throw new NotFoundException("Endereço de entrega não encontrado.");}
+  else if(dto.enderecoEntregaId()!=null){endereco=enderecos.findByIdAndUsuarioId(dto.enderecoEntregaId(),usuarioId);if(endereco==null)throw new NotFoundException("Endereço de entrega não encontrado.");}
   Pedido pedido=new Pedido();pedido.setNumero("PED-"+UUID.randomUUID());pedido.setDataPedido(LocalDateTime.now());pedido.setValorTotal(total.setScale(2,RoundingMode.HALF_UP));pedido.setStatus(StatusPedido.ABERTO);pedido.setCliente(cliente);
   if(exigeEndereco)pedido.setEnderecoEntrega(EnderecoEntregaSnapshot.from(endereco));
   for(CheckoutItemDTO input:dto.itens()){

@@ -1,0 +1,29 @@
+services:
+  banco:
+    image: postgres:18
+    container_name: livraria-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: livraria_dev
+      POSTGRES_USER: livraria
+      POSTGRES_PASSWORD: livraria_dev_2026
+    ports:
+      - "5433:5432"
+    volumes:
+      - livraria_dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livraria -d livraria_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  correio:
+    image: axllent/mailpit:latest
+    container_name: livraria-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  livraria_dados:

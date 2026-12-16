@@ -1,3 +1,10 @@
+-- Conta administrativa exclusiva para demonstração local.
+-- Altere a senha após o primeiro acesso; nunca use esta conta em produção.
+INSERT INTO usuario (id, email, senha_hash, papel, ativo, criado_em)
+VALUES (1, 'admin@livraria.local',
+'pbkdf2-sha256$210000$eEoc9rKjQVLD_8H0PF9J_g$pCz9S2GSNLqh7rf4AKEPvEWNlLfU1EpaOqd3bKCJuNk',
+'ADMIN', TRUE, CURRENT_TIMESTAMP);
+
 INSERT INTO editora (id, nome, cnpj, telefone, email)
 VALUES (1, 'Alta Books', '11222333000181', '(11) 3000-1000', 'contato@altabooks.example');
 INSERT INTO editora (id, nome, cnpj, telefone, email)
@@ -31,3 +38,5 @@ INSERT INTO livro_categoria (id_livro, id_categoria) VALUES (2, 2);
 SELECT setval(pg_get_serial_sequence('editora', 'id'), (SELECT MAX(id) FROM editora), TRUE);
 SELECT setval(pg_get_serial_sequence('categoria', 'id'), (SELECT MAX(id) FROM categoria), TRUE);
 SELECT setval(pg_get_serial_sequence('livro', 'id'), (SELECT MAX(id) FROM livro), TRUE);
+
+SELECT setval(pg_get_serial_sequence('usuario', 'id'), (SELECT MAX(id) FROM usuario), TRUE);

@@ -5,7 +5,9 @@ import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -14,9 +16,9 @@ import jakarta.validation.constraints.Size;
 @Table(name = "cliente")
 public class Cliente extends DefaultEntity {
 
-    @NotBlank
-    @Column(name = "keycloak_id", nullable = false, unique = true, length = 255)
-    private String keycloakId;
+    @OneToOne
+    @JoinColumn(name = "id_usuario", unique = true)
+    private Usuario usuario;
 
     @NotBlank
     @Size(max = 120)
@@ -37,8 +39,8 @@ public class Cliente extends DefaultEntity {
     @OneToMany(mappedBy = "cliente")
     private List<Endereco> enderecos = new ArrayList<>();
 
-    public String getKeycloakId() { return keycloakId; }
-    public void setKeycloakId(String keycloakId) { this.keycloakId = keycloakId; }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
     public String getCpf() { return cpf; }
@@ -50,21 +52,13 @@ public class Cliente extends DefaultEntity {
     public List<Endereco> getEnderecos() { return enderecos; }
 
     public void adicionarEndereco(Endereco endereco) {
-        if (endereco == null) {
-            throw new IllegalArgumentException("O endereço é obrigatório.");
-        }
-        if (!enderecos.contains(endereco)) {
-            enderecos.add(endereco);
-        }
-        if (endereco.getCliente() != this) {
-            endereco.setCliente(this);
-        }
+        if (endereco == null) throw new IllegalArgumentException("O endereço é obrigatório.");
+        if (!enderecos.contains(endereco)) enderecos.add(endereco);
+        if (endereco.getCliente() != this) endereco.setCliente(this);
     }
 
     public void removerEndereco(Endereco endereco) {
         enderecos.remove(endereco);
-        if (endereco != null && endereco.getCliente() == this) {
-            endereco.setCliente(null);
-        }
+        if (endereco != null && endereco.getCliente() == this) endereco.setCliente(null);
     }
 }

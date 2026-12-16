@@ -1,52 +1,46 @@
 package br.unitins.tp1.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-import java.security.Principal;
-
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.model.Cliente;
+import br.unitins.tp1.model.Usuario;
+import br.unitins.tp1.model.PapelUsuario;
+import java.util.Set;
 import br.unitins.tp1.repository.ClienteRepository;
-import io.quarkus.security.identity.SecurityIdentity;
+import br.unitins.tp1.repository.UsuarioRepository;
 import jakarta.ws.rs.NotAuthorizedException;
 
 class UsuarioAutenticadoServiceTest {
-
     @Test
-    void resolvesCustomerUsingTheAuthenticatedPrincipalSubject() {
-        String subject = "keycloak-subject-123";
-        SecurityIdentity identity = mock(SecurityIdentity.class);
-        ClienteRepository repository = mock(ClienteRepository.class);
+    void resolvesCustomerFromVerifiedJwtSubject() {
+        JsonWebToken jwt = mock(JsonWebToken.class);
+        UsuarioRepository usuarios = mock(UsuarioRepository.class);
+        ClienteRepository clientes = mock(ClienteRepository.class);
         UsuarioAutenticadoService service = new UsuarioAutenticadoService();
-        service.securityIdentity = identity;
-        service.clienteRepository = repository;
-        Cliente expected = new Cliente();
-        expected.setKeycloakId(subject);
+        service.jwt = jwt; service.usuarioRepository = usuarios; service.clienteRepository = clientes;
 
-        when(identity.isAnonymous()).thenReturn(false);
-        when(identity.getPrincipal()).thenReturn((Principal) () -> subject);
-        when(repository.findByKeycloakId(subject)).thenReturn(expected);
+        Usuario usuario = new Usuario(); usuario.setId(123L); usuario.setAtivo(true); usuario.setPapel(PapelUsuario.CLIENTE);
+        Cliente expected = new Cliente(); expected.setUsuario(usuario);
+        when(jwt.getSubject()).thenReturn("123");
+        when(jwt.getGroups()).thenReturn(Set.of("CLIENTE"));
+        when(usuarios.findById(123L)).thenReturn(usuario);
+        when(clientes.findByUsuarioId(123L)).thenReturn(expected);
 
-        assertEquals(subject, service.getSubject());
+        assertEquals("123", service.getSubject());
         assertSame(expected, service.getClienteAutenticado());
-        verify(repository).findByKeycloakId(subject);
+        verify(usuarios).findById(123L);
     }
 
     @Test
-    void refusesToResolveAnonymousIdentity() {
-        SecurityIdentity identity = mock(SecurityIdentity.class);
-        ClienteRepository repository = mock(ClienteRepository.class);
+    void refusesAnonymousIdentity() {
+        JsonWebToken jwt = mock(JsonWebToken.class);
         UsuarioAutenticadoService service = new UsuarioAutenticadoService();
-        service.securityIdentity = identity;
-        service.clienteRepository = repository;
-        when(identity.isAnonymous()).thenReturn(true);
-
+        service.jwt = jwt;
+        when(jwt.getSubject()).thenReturn(null);
         assertThrows(NotAuthorizedException.class, service::getSubject);
     }
 }

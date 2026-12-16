@@ -23,7 +23,7 @@ class ListaDesejosServiceTest {
  @BeforeEach void setup(){
   identity=mock(UsuarioAutenticadoService.class);lists=mock(ListaDesejosRepository.class);items=mock(ItemListaDesejosRepository.class);books=mock(LivroRepository.class);
   service=new ListaDesejosServiceImpl();service.usuarioAutenticadoService=identity;service.listaRepository=lists;service.itemRepository=items;service.livroRepository=books;
-  client=new Cliente();client.setId(7L);client.setKeycloakId("subject");list=new ListaDesejos();list.setId(8L);list.setCliente(client);
+  client=new Cliente();client.setId(7L);Usuario titular=new Usuario();titular.setId(7L);titular.setAtivo(true);client.setUsuario(titular);list=new ListaDesejos();list.setId(8L);list.setCliente(client);
   when(identity.getClienteAutenticado()).thenReturn(client);when(lists.findByClienteId(7L)).thenReturn(list);
  }
  @Test void createsWishlistAutomaticallyOnFirstRead(){when(lists.findByClienteId(7L)).thenReturn(null);service.consultar();verify(lists).persist(any(ListaDesejos.class));}

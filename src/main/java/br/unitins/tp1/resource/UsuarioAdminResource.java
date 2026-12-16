@@ -38,9 +38,9 @@ public class UsuarioAdminResource {
 
     @POST
     @Operation(summary = "Criar usuário administrativo")
-    @APIResponse(responseCode = "410", description = "Gerenciamento de contas deve ser feito no Keycloak")
+    @APIResponse(responseCode = "410", description = "Gerenciamento de contas antigas está desativado")
     public Response create() {
-        LOG.warn("Tentativa administrativa de criar conta legada fora do Keycloak.");
+        LOG.warn("Tentativa de criar conta administrativa pelo cadastro legado.");
         return legadoSomenteLeitura();
     }
 
@@ -67,7 +67,7 @@ public class UsuarioAdminResource {
     @PUT
     @Path("/{id}")
     @Operation(summary = "Atualizar usuário administrativo")
-    @APIResponse(responseCode = "410", description = "Gerenciamento de contas deve ser feito no Keycloak")
+    @APIResponse(responseCode = "410", description = "Gerenciamento de contas antigas está desativado")
     public Response update(@PathParam("id") Long id) {
         LOG.warnf("Tentativa de alterar registro administrativo legado id=%s.", id);
         return legadoSomenteLeitura();
@@ -84,7 +84,7 @@ public class UsuarioAdminResource {
 
     private Response legadoSomenteLeitura() {
         return Response.status(Status.GONE)
-                .entity(Map.of("detail", "Contas administrativas são gerenciadas no Keycloak."))
+                .entity(Map.of("detail", "Contas administrativas são gerenciadas pelo módulo de identidade local."))
                 .build();
     }
 }
